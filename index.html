@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="promisecard">
 <meta name="description" content="100 promises from scripture, each with your response. Draw a card, keep it, share it.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>promisecard.co</title>
 <style>
@@ -146,7 +147,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
     </button>
     <div class="tile t-morning" id="morningTile" hidden>
       <span class="bell" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
-      <span class="mtxt"><span class="poster">every <i>(morning)</i></span><span class="cap" id="morningCap">a promise for the day at 8:00 am</span></span>
+      <span class="mtxt"><span class="poster">every <i>(morning)</i></span><span class="cap" id="morningCap">your promise at 8:00 am</span></span>
       <button type="button" class="mbtn" id="morningBtn">Turn on</button>
     </div>
     <div class="pull" id="pull" role="button" tabindex="0" aria-label="Slide to pull a random promise">
@@ -1015,7 +1016,7 @@ document.getElementById('giftSave').addEventListener('click',()=>{
 /* ================= MORNING PROMISE (push notifications) =================
    The phone subscribes with the browser's push service; the promisecard push function
    sends "check your promise for the day" at 8 a.m. in the person's own time zone. */
-const PUSH_API='';
+const PUSH_API='https://mncxfwbucxhalwjklzgl.supabase.co/functions/v1/promisecard-push';
 const dayCard=()=>{ const d=new Date(), n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); return (n*37)%N+1; };
 (()=>{
   const tile=document.getElementById('morningTile'), btn=document.getElementById('morningBtn'), cap=document.getElementById('morningCap');
@@ -1025,7 +1026,7 @@ const dayCard=()=>{ const d=new Date(), n=Math.floor(Date.UTC(d.getFullYear(),d.
   const can='serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   if(!can && !iOS) return;
   tile.hidden=false;
-  const show=on=>{ btn.textContent=on?'On':'Turn on'; btn.classList.toggle('on',on); cap.textContent=on?'you’ll get a promise at 8:00 am every day':'a promise for the day at 8:00 am'; };
+  const show=on=>{ btn.textContent=on?'On':'Turn on'; btn.classList.toggle('on',on); cap.textContent=on?'you’ll get a promise at 8:00 am every day':'your promise at 8:00 am'; };
   const reg=()=>navigator.serviceWorker.ready;
   if(can && Notification.permission==='granted') reg().then(r=>r.pushManager.getSubscription()).then(s=>show(!!s)).catch(()=>{});
   const u8=s=>{ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); };
