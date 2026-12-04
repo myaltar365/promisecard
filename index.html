@@ -80,8 +80,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 .glasspill{display:block;height:34px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.18));box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1px rgba(255,255,255,.35);font-size:13px;font-weight:500;line-height:34px;text-align:center;color:#fff}
 .t-date{height:190px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
 .t-date .big-num{font-size:96px;color:#fff;background:linear-gradient(180deg,#fff,#ffd1f3 60%,#ff9be0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(255,150,230,.55))}
-.t-last{grid-column:1/-1;height:120px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+.t-last{grid-column:1/-1;min-height:128px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
 .t-last .poster{font-size:24px;line-height:.95}
+.t-last .dot:not([style*=background]){display:none}
 .t-last .dot{position:absolute;width:120px;height:120px;right:-30px;top:-30px;border-radius:50%;filter:blur(22px);opacity:.75;z-index:-1}
 .pull{grid-column:1/-1;--x:0px;height:68px;border-radius:34px;position:relative;overflow:hidden;background:#121214;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.08);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .pull .fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--x) + 68px);border-radius:34px;background:linear-gradient(90deg,#ff1a8c,#ff7a3a 60%,#ffd36b);filter:saturate(1.1);opacity:calc(.35 + var(--p,0)*.65)}
@@ -211,11 +212,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 .fnote{max-width:440px;width:100%;margin-top:8px;padding:10px 14px;border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;display:none}
 .fnote b{font-weight:500}
 .fstage{flex:1;display:grid;place-items:center;width:100%;perspective:1400px;padding:10px 0;min-height:0}
-#fcard:focus{outline:none}#fcard:focus-visible .face{outline:2px solid #b5ff22;outline-offset:3px}
+#fcard:focus{outline:none}html.kbd #fcard:focus .face{outline:2px solid #b5ff22;outline-offset:3px}
 #fcard{--cw:min(92vw,470px,calc((100dvh - 270px)*1.586));cursor:pointer}
 .hint{color:var(--mute);font-size:12px;margin:2px 0 10px;text-align:center}
 .actions{display:flex;gap:10px;width:100%;max-width:440px}
-.act{flex:1;min-height:84px;border-radius:24px;background:var(--glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:#dcd8ea}
+.act{flex:1;min-width:0;white-space:nowrap;min-height:80px;border-radius:24px;background:var(--glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:#dcd8ea}
 .act svg{width:36px;height:36px}
 .act:active{transform:scale(.97)}
 /* sheets */
@@ -227,7 +228,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 .sheet label{display:block;font-size:13px;color:var(--mute);margin:16px 0 6px}
 .sheet input{width:100%;min-height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:#0c0c0e;color:var(--ink);font:16px "PC Sans",sans-serif;padding:0 14px;color-scheme:dark}
 .sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.sugg button{min-height:36px;padding:0 12px;border-radius:18px;background:#202024;box-shadow:inset 0 0 0 1px var(--line);font-size:13px}
+.sugg button{min-height:42px;padding:0 12px;border-radius:18px;background:#202024;box-shadow:inset 0 0 0 1px var(--line);font-size:13px}
 .row2{display:flex;gap:10px;margin-top:22px}
 .btn{flex:1;min-height:54px;border-radius:27px;font-weight:500;background:#26262a;box-shadow:inset 0 0 0 1px var(--line)}
 .btn.main{background:#f4f1ff;color:#0d0d0f}
@@ -235,6 +236,25 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 .preview p{color:var(--mute);font-size:13px;text-align:center;margin:0}
 .steps{margin:14px 0 0;padding-left:22px;display:grid;gap:12px;color:#dcd8ea;line-height:1.45}
 .steps b{color:#fff;font-weight:500}
+.sheet textarea{width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:#0c0c0e;color:var(--ink);font:17px/1.4 "PC Serif",Georgia,serif;padding:12px 14px;resize:vertical;color-scheme:dark}
+.occ button.on{background:#f4f1ff;color:#111}
+.linkbox{margin-top:14px;padding:12px 14px;border-radius:14px;background:#0c0c0e;border:1px solid rgba(255,255,255,.12);font:13px/1.4 "PC Mono",monospace;color:#cfcbe0;overflow-wrap:anywhere;max-height:84px;overflow:auto}
+.btn.wa{display:flex;align-items:center;justify-content:center;margin-top:10px;background:#1faa59;color:#fff;text-decoration:none}
+.btn.ghost{width:100%;margin-top:10px;background:none;box-shadow:none;color:var(--mute)}
+.gift{background:radial-gradient(80% 50% at 50% 0%,rgba(255,94,240,.22),transparent 70%),#060607;backdrop-filter:none;justify-content:flex-start}
+.gwrap{width:100%;max-width:460px;display:flex;flex-direction:column;align-items:stretch;padding-top:10px}
+.occpill{align-self:flex-start;padding:7px 12px;border-radius:16px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);font:400 12px/1 "PC Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#e6e2f2}
+.gift h2{font-size:clamp(44px,13vw,62px);margin:14px 0 12px}
+.gift h2 div:nth-child(2){padding-left:.6em}
+.gnote{padding:16px 18px;border-radius:20px;background:var(--glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px var(--line)}
+.gnote p{margin:0;font:400 19px/1.4 "PC Serif",Georgia,serif;white-space:pre-line}
+.gnote .gfrom{margin-top:10px;font:italic 400 16px/1.3 "PC Serif",Georgia,serif;color:#cfcbe0}
+.gift .fstage{flex:none;padding:18px 0 6px}
+#gcard{--cw:min(92vw,440px);cursor:pointer}
+#gcard:focus{outline:none}
+.gsmall{text-align:center;margin-top:16px}
+.gbtns{display:grid;gap:10px;margin-top:14px}
+.gbtns .btn{width:100%}
 .btn.dl{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#0d0d0f}
 </style>
 <div class="overlay" id="focus" role="dialog" aria-modal="true" aria-label="Promise card">
@@ -243,6 +263,44 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
   <div class="fstage"><div class="pc" id="fcard" tabindex="0" aria-label="Tap to flip"></div></div>
   <p class="hint" id="fHint">tap the card to see your response</p>
   <div class="actions" id="fActions"></div>
+</div>
+
+<div class="sheet-bg" id="sendSheet">
+  <form class="sheet" id="sendForm" autocomplete="off">
+    <div id="sendEdit">
+      <h3 class="poster">send <i>a</i> (promise)</h3>
+      <p class="cap" id="sendWhich"></p>
+      <label for="gTo">Who is it for?</label>
+      <input id="gTo" maxlength="40" placeholder="e.g. John" required>
+      <label>What’s the occasion?</label>
+      <div class="sugg occ" id="gOcc"></div>
+      <label for="gNote">Your note</label>
+      <textarea id="gNote" maxlength="400" rows="4"></textarea>
+      <label for="gFrom">From</label>
+      <input id="gFrom" maxlength="40" placeholder="Your name" required>
+      <div class="row2"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn main">Create link</button></div>
+    </div>
+    <div id="sendDone" hidden>
+      <h3 class="poster">ready <i>to</i> (send)</h3>
+      <p class="cap">Anyone with this link can open the promise and your note.</p>
+      <div class="linkbox" id="gLink"></div>
+      <div class="row2"><button type="button" class="btn" id="gCopy">Copy link</button><button type="button" class="btn main" id="gShare">Share</button></div>
+      <a class="btn wa" id="gWa" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <button type="button" class="btn ghost" data-close>Done</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay gift" id="gift" role="dialog" aria-modal="true" aria-label="A promise sent to you">
+  <div class="gwrap">
+    <span class="occpill" id="giftOcc"></span>
+    <h2 class="poster" id="giftTitle"></h2>
+    <div class="gnote"><p id="giftNote"></p><p class="gfrom" id="giftFrom"></p></div>
+    <div class="fstage"><div class="pc" id="gcard" tabindex="0" aria-label="Tap to flip"></div></div>
+    <p class="hint" id="gHint">tap the card to see the response</p>
+    <div class="gbtns"><button type="button" class="btn main" id="giftSave">Save to my cards</button><button type="button" class="btn" id="giftOpen">Explore promisecard.co</button></div>
+    <p class="cap gsmall">promisecard.co · 100 promises from scripture to encourage one another</p>
+  </div>
 </div>
 
 <div class="sheet-bg" id="saveSheet">
@@ -484,6 +542,7 @@ chips.addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) re
 const focus=document.getElementById('focus'), fcard=document.getElementById('fcard');
 let cur=null, curSaved=null, curFrom=null;
 const ICONS={
+  send:`<svg viewBox="0 0 48 48"><defs><linearGradient id="i11" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#5a5cff"/></linearGradient><linearGradient id="i12" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe8ff" stop-opacity=".95"/><stop offset="1" stop-color="#ff9ae8" stop-opacity=".8"/></linearGradient></defs><rect x="6" y="12" width="36" height="26" rx="6" fill="url(#i11)"/><path d="M8 15l16 12 16-12" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 30c2.5-3.2 8-2.8 8 1.4 0 3.8-5 6-8 8.6-3-2.6-8-4.8-8-8.6 0-4.2 5.5-4.6 8-1.4z" fill="url(#i12)"/></svg>`,
   save:`<svg viewBox="0 0 48 48"><defs><linearGradient id="i1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb13d"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient><linearGradient id="i2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffc44d" stop-opacity=".8"/></linearGradient></defs><rect x="18" y="6" width="24" height="26" rx="6" fill="url(#i1)"/><path d="M8 12a5 5 0 0 1 5-5h14a5 5 0 0 1 5 5v28l-12-7-12 7z" fill="url(#i2)"/><path d="M20 15v12M14 21h12" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>`,
   saved:`<svg viewBox="0 0 48 48"><defs><linearGradient id="i9" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7ff7a"/><stop offset="1" stop-color="#7bdc1f"/></linearGradient></defs><path d="M10 10a5 5 0 0 1 5-5h18a5 5 0 0 1 5 5v32l-14-8-14 8z" fill="url(#i9)"/><path d="M17 20l5 5 9-10" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   story:`<svg viewBox="0 0 48 48"><defs><linearGradient id="i3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fd8"/><stop offset="1" stop-color="#8a2cff"/></linearGradient><linearGradient id="i4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d9ff" stop-opacity=".95"/><stop offset="1" stop-color="#c79bff" stop-opacity=".75"/></linearGradient></defs><rect x="17" y="4" width="22" height="34" rx="6" fill="url(#i3)"/><rect x="8" y="10" width="22" height="34" rx="6" fill="url(#i4)"/><circle cx="19" cy="27" r="5.5" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="25.5" cy="16.5" r="1.6" fill="#fff"/></svg>`,
@@ -496,12 +555,12 @@ function openFocus(id,opt={}){
   fcard.className='pc'; fcard.innerHTML=cardHTML(cur);
   document.getElementById('fCat').textContent=CATS[cur.cat].toLowerCase();
   const note=document.getElementById('fNote');
-  if(curSaved){ const d=parseISO(curSaved.date); note.innerHTML=`<b>For:</b> ${esc(curSaved.note)} · ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; note.style.display='block'; } else note.style.display='none';
+  if(curSaved){ const d=parseISO(curSaved.date); note.innerHTML=`<b>For:</b> ${esc(curSaved.note)} · ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`+(curSaved.msg?`<span style="display:block;margin-top:6px;font:italic 16px/1.4 'PC Serif',serif;color:#cfcbe0">“${esc(curSaved.msg)}”</span>`:''); note.style.display='block'; } else note.style.display='none';
   document.getElementById('fHint').textContent='tap the card to see your response';
   const acts=[];
   if(curSaved) acts.push(['trash','Remove']); else acts.push(['save','Save']);
-  acts.push(['story','Story'],['wall','Wallpaper']);
-  if(opt.reveal) acts.push(['again','Draw again']);
+  acts.push(['send','Send'],['story','Story'],['wall','Wallpaper']);
+  if(opt.reveal) acts.push(['again','Another']);
   document.getElementById('fActions').innerHTML=acts.map(([k,l])=>`<button class="act" data-act="${k}">${ICONS[k]}<span>${l}</span></button>`).join('');
   focus.classList.add('on'); document.body.style.overflow='hidden';
   const to=fcard.getBoundingClientRect(), r=opt.rect;
@@ -525,6 +584,7 @@ document.getElementById('fActions').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
   if(a==='save') openSave();
   if(a==='trash'){ saved=saved.filter(x=>x.key!==curSaved.key); store.set('saved',saved); toast('Removed from my cards'); closeFocus(); }
+  if(a==='send') openSend();
   if(a==='story') shareImage('story');
   if(a==='wall') shareImage('wallpaper');
   if(a==='again'){ closeFocus(); setTimeout(()=>drawRandom(),120); }
@@ -653,6 +713,75 @@ async function shareImage(kind){
   document.getElementById('prevSheet').classList.add('on');
 }
 
+/* ================= SEND A PROMISE TO A FRIEND =================
+   The whole message travels inside the link (?g=...), so nothing is stored on a server. */
+const OCCASIONS=['Praying for you','Be encouraged','Happy birthday','Thinking of you','Get well soon','Congratulations','Happy New Year'];
+const noteTemplate=n=>`Dear ${n||'friend'}, I was praying for you and this is the word I got for you. Do have a look at it.`;
+let gOcc=OCCASIONS[0], noteEdited=false;
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+const occBox=document.getElementById('gOcc');
+occBox.innerHTML=OCCASIONS.map(o=>`<button type="button">${esc(o)}</button>`).join('');
+occBox.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; gOcc=b.textContent; [...occBox.children].forEach(x=>x.classList.toggle('on',x===b)); });
+const gTo=document.getElementById('gTo'), gNote=document.getElementById('gNote'), gFrom=document.getElementById('gFrom');
+gTo.addEventListener('input',()=>{ if(!noteEdited) gNote.value=noteTemplate(gTo.value.trim()); });
+gNote.addEventListener('input',()=>{ noteEdited=true; });
+function openSend(){
+  document.getElementById('sendWhich').textContent=`${cur.title.toLowerCase()} · ${cur.pr}`;
+  document.getElementById('sendEdit').hidden=false; document.getElementById('sendDone').hidden=true;
+  gTo.value=''; noteEdited=false; gNote.value=noteTemplate(''); gFrom.value=store.get('myname','');
+  gOcc=OCCASIONS[0]; [...occBox.children].forEach((x,i)=>x.classList.toggle('on',i===0));
+  document.getElementById('sendSheet').classList.add('on'); setTimeout(()=>gTo.focus(),300);
+}
+let gUrl='', gText='';
+document.getElementById('sendForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const to=gTo.value.trim(), from=gFrom.value.trim(), note=gNote.value.trim();
+  if(!to||!from) return;
+  store.set('myname',from);
+  const code=b64e(JSON.stringify({v:1,i:cur.id,t:to,f:from,o:gOcc,n:note}));
+  gUrl=`${location.origin}${location.pathname}?g=${code}`;
+  gText=`${to}, ${from} sent you a promise card: ${gOcc.toLowerCase()}.`;
+  document.getElementById('gLink').textContent=gUrl;
+  document.getElementById('gWa').href='https://wa.me/?text='+encodeURIComponent(`${gText}\n${gUrl}`);
+  document.getElementById('sendEdit').hidden=true; document.getElementById('sendDone').hidden=false;
+});
+document.getElementById('gCopy').addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(gUrl); toast('Link copied'); }catch(e){ toast('Press and hold the link to copy it'); } });
+document.getElementById('gShare').addEventListener('click',async()=>{
+  try{ if(navigator.share){ await navigator.share({title:'A promise card for you',text:gText,url:gUrl}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+  try{ await navigator.clipboard.writeText(gUrl); toast('Link copied, paste it into any chat'); }catch(e){ toast('Press and hold the link to copy it'); }
+});
+// receiving a promise
+let gift=null;
+function readGift(){
+  try{
+    const code=new URLSearchParams(location.search).get('g'); if(!code) return null;
+    const g=JSON.parse(b64d(code)), id=+g.i;
+    if(!(id>=1&&id<=N)) return null;
+    const clip=(s,n)=>String(s||'').slice(0,n).trim();
+    return {id, to:clip(g.t,40), from:clip(g.f,40), occ:clip(g.o,40)||'A promise for you', note:clip(g.n,400)};
+  }catch(e){ return null; }
+}
+function showGift(g){
+  gift=g; const c=byId(g.id), gc=document.getElementById('gcard');
+  document.getElementById('giftOcc').textContent=g.occ;
+  document.getElementById('giftTitle').innerHTML=`<div>a promise</div><div><i>for</i> (${esc(g.to.toLowerCase()||'you')})</div>`;
+  document.getElementById('giftNote').textContent=g.note||noteTemplate(g.to);
+  document.getElementById('giftFrom').textContent=g.from?`— ${g.from}`:'';
+  gc.className='pc'; gc.innerHTML=cardHTML(c);
+  document.getElementById('gift').classList.add('on'); document.body.style.overflow='hidden';
+}
+document.getElementById('gcard').addEventListener('click',()=>{ const gc=document.getElementById('gcard'); gc.classList.toggle('flip'); document.getElementById('gHint').textContent=gc.classList.contains('flip')?'tap to see the promise again':'tap the card to see the response'; });
+function closeGift(){ document.getElementById('gift').classList.remove('on'); document.body.style.overflow=''; try{ history.replaceState(null,'',location.pathname); }catch(e){} go('home'); }
+document.getElementById('giftOpen').addEventListener('click',closeGift);
+document.getElementById('giftSave').addEventListener('click',()=>{
+  if(!gift) return;
+  const note=`${gift.occ}${gift.from?` · from ${gift.from}`:''}`;
+  saved.unshift({key:Date.now()+'-'+gift.id,id:gift.id,note,date:todayISO(),from:gift.from,msg:gift.note}); store.set('saved',saved);
+  toast('Saved to my cards'); closeGift(); go('mine');
+});
+{ const g=readGift(); if(g) showGift(g); }
+
 /* ================= HOME-SCREEN INSTALL ================= */
 (()=>{
   const btn=document.getElementById('installBtn');
@@ -674,6 +803,9 @@ async function shareImage(kind){
   });
   if('serviceWorker' in navigator && !inFrame && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 })();
+
+document.addEventListener('keydown',e=>{ if(e.key==='Tab') document.documentElement.classList.add('kbd'); });
+document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('kbd'));
 
 /* ================= START ================= */
 const fontsReady = document.fonts ? Promise.race([Promise.all([`400 100px "PC Sans"`,`italic 400 100px "PC Sans"`,`500 30px "PC Sans"`,`400 40px "PC Serif"`,`400 30px "PC Mono"`].map(f=>document.fonts.load(f))), new Promise(r=>setTimeout(r,2500))]) : Promise.resolve();
