@@ -51,7 +51,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 10px 0 22px;border-radius:30px;font-weight:500;background:linear-gradient(100deg,#1b1b1e 0%,#2a2a2e 45%,#7cff5a 85%,#e9ff6a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.1),0 10px 40px -12px rgba(150,255,80,.55)}
 .pill .arr{width:38px;height:38px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:20px}
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#f4f1ff;color:#111;padding:12px 18px;border-radius:24px;font-weight:500;font-size:14px;z-index:90;transition:transform .4s cubic-bezier(.2,.9,.3,1.2)}
-.toast.on{transform:translate(-50%,0)}
+.toast{visibility:hidden;transition:transform .4s cubic-bezier(.2,.9,.3,1.2),visibility 0s .4s}
+.toast.on{transform:translate(-50%,0);visibility:visible;transition:transform .4s cubic-bezier(.2,.9,.3,1.2)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -74,6 +75,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 .t-draw .go span{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.92);color:#5a2ab0;display:grid;place-items:center;font-size:20px}
 .t-draw .cap{position:absolute;right:22px;bottom:24px;color:rgba(255,255,255,.75);text-align:right}
 .t-browse{height:200px;padding:16px;background:linear-gradient(180deg,#8fd6ff 0%,#3d8ff0 70%,#2c6fd6 100%);color:#fff;display:flex;flex-direction:column}
+.t-send{grid-column:1/-1;min-height:150px;padding:20px;color:#fff;background:#0e1650 url(grad/pill-l.webp) center/cover no-repeat;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.t-send .poster{font-size:44px}
+.t-send .poster div:nth-child(2){padding-left:.5em}
+.t-send .cap{color:rgba(255,255,255,.78);max-width:70%}
+.t-send .env{position:absolute;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a2a8a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 2 11 13'/%3E%3Cpath d='M22 2 15 22l-4-9-9-4z'/%3E%3C/svg%3E") center/22px no-repeat}
 .t-mine{height:190px;padding:16px;background:linear-gradient(140deg,#ffcc4a 0%,#ff8a2a 45%,#ff4d1f 100%);color:#fff;display:flex;flex-direction:column}
 .t-browse .lbl,.t-mine .lbl{font-weight:500;font-size:15px}
 .t-browse .big-num,.t-mine .big-num{font-size:86px;margin:auto 0 8px}
@@ -109,6 +115,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
       <div class="poster"><div>draw</div><div><i>your</i></div><div>(promise)</div></div>
       <span class="go"><span>↗</span>tap to draw</span>
       <span class="cap">scroll all 100<br>pick yours</span>
+    </button>
+    <button class="tile t-send" data-go="browse" data-mode="send">
+      <span class="poster"><div>send <i>a</i></div><div>(promise)</div></span>
+      <span class="cap">to a friend · birthdays, christmas, easter, anniversaries & more</span>
+      <span class="env" aria-hidden="true"></span>
     </button>
     <button class="tile t-mine" data-go="mine">
       <span class="lbl">My cards</span>
@@ -168,16 +179,30 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 .chip{flex:none;scroll-snap-align:start;min-height:38px;padding:0 14px;border-radius:20px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;display:flex;align-items:center;gap:8px;color:#d8d4e6}
 .chip b{width:10px;height:10px;border-radius:50%;background:var(--a)}
 .chip.on{background:#f4f1ff;color:#111}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 4px}
+.filter{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 4px;color:#bdb8cc;font:400 13px/1 "PC Mono",monospace;letter-spacing:.03em;text-transform:lowercase;max-width:62%}
+.filter span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filter b{width:8px;height:8px;border-radius:50%;background:conic-gradient(#7cc8ff,#ff6ef0,#ff1a8c,#ff5a1f,#d9f23a,#4fe07c,#64d6ff,#7cc8ff);flex:none}
+.shuf{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:20px;background:var(--glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px var(--line);font-size:14px;font-weight:500}
+.catlist{display:grid;gap:4px;margin-top:12px}
+.catlist button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:14px;text-align:left;font-size:15px;color:#e6e2f2}
+.catlist button b{width:10px;height:10px;border-radius:50%;flex:none}
+.catlist button span{flex:1}
+.catlist button small{font:400 12px "PC Mono",monospace;color:var(--mute)}
+.catlist button.on{background:#202024;box-shadow:inset 0 0 0 1px var(--line)}
 #stage{position:relative;height:calc(100dvh - 200px);min-height:460px;max-height:760px;perspective:900px;perspective-origin:50% -20%;touch-action:none;cursor:grab;outline:none;overflow:hidden;margin:0 -14px;-webkit-mask-image:linear-gradient(transparent 0,#000 16%);mask-image:linear-gradient(transparent 0,#000 16%)}
 #stage .pc{position:absolute;left:50%;top:0;margin-left:calc(var(--cw)/-2);will-change:transform;transform-origin:50% 100%}
 #stage.anim .pc{transition:transform .7s cubic-bezier(.2,.9,.25,1.05),opacity .5s}
 .counter{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:12px;margin-top:6px}
 </style>
 <section class="screen" id="s-browse" aria-label="Browse all promises">
-  <div class="topbar"><button class="back" data-go="home" aria-label="Back">←</button><h2 class="poster">draw <i>your</i> (promise)</h2></div>
-  <div class="chips" id="chips"></div>
+  <div class="topbar"><button class="back" data-go="home" aria-label="Back">←</button><h2 class="poster" id="browseTitle">draw <i>your</i> (promise)</h2></div>
+  <div class="bar">
+    <button class="filter" id="catBtn" aria-haspopup="dialog"><b id="catDot"></b><span id="catLbl">all promises</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button class="shuf" id="shufBtn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Shuffle</button>
+  </div>
   <div id="stage" tabindex="0" aria-label="Stack of promise cards. Drag or use arrow keys to move, Enter to open."></div>
-  <div class="counter"><span id="counter">001 / 100</span><span>swipe down for the next · tap to open</span></div>
+  <div class="counter"><span id="counter">1 of 100</span><span id="browseHint">swipe down for the next · tap to open</span></div>
 </section>
 
 <style>
@@ -253,6 +278,24 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 #gcard{--cw:min(92vw,440px);cursor:pointer}
 #gcard:focus{outline:none}
 .gsmall{text-align:center;margin-top:16px}
+.sprev{margin-top:14px;display:grid;place-items:center}
+#sendPrev{--cw:min(100%,380px);pointer-events:none}
+.face .tbg{position:absolute;inset:0}
+.face svg.deco{position:absolute;inset:0;width:100%;height:100%}
+.pc .ttag{position:absolute;top:4.8cqw;right:5.2cqw;font:400 2.6cqw/1 "PC Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);z-index:2}
+.gift.themed{background:var(--tg)}
+.gift .gfx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.gift .gwrap{position:relative;z-index:1}
+.gift.themed h2{font-size:clamp(40px,12vw,56px)}
+.gift.themed h2 div:nth-child(2){padding-left:.5em}
+.gift.themed h2 div:nth-child(3){padding-left:1em}
+.pt{position:absolute;top:-20px;display:block;width:var(--s);height:var(--s);animation:fall var(--t) linear var(--d) infinite;opacity:.85}
+.pt.snow{border-radius:50%;background:var(--c);filter:blur(.5px)}
+.pt.confetti{width:calc(var(--s)*.55);border-radius:1px;background:var(--c)}
+.pt.petals{width:calc(var(--s)*1.2);height:calc(var(--s)*.7);border-radius:60% 10% 60% 10%;background:var(--c);opacity:.7}
+.pt.sparkle{top:auto;bottom:-20px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation-name:rise}
+@keyframes fall{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(40px,110vh,0) rotate(540deg)}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-110vh);opacity:0}}
 .gbtns{display:grid;gap:10px;margin-top:14px}
 .gbtns .btn{width:100%}
 .btn.dl{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#0d0d0f}
@@ -274,6 +317,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
       <input id="gTo" maxlength="40" placeholder="e.g. John" required>
       <label>What’s the occasion?</label>
       <div class="sugg occ" id="gOcc"></div>
+      <div class="sprev"><div class="pc" id="sendPrev"></div></div>
       <label for="gNote">Your note</label>
       <textarea id="gNote" maxlength="400" rows="4"></textarea>
       <label for="gFrom">From</label>
@@ -292,6 +336,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 </div>
 
 <div class="overlay gift" id="gift" role="dialog" aria-modal="true" aria-label="A promise sent to you">
+  <div class="gfx" id="giftFx" aria-hidden="true"></div>
   <div class="gwrap">
     <span class="occpill" id="giftOcc"></span>
     <h2 class="poster" id="giftTitle"></h2>
@@ -322,6 +367,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
     <img id="prevImg" alt="Generated image of your promise">
     <p id="prevMsg">On your phone, press and hold the image to save it to Photos.</p>
     <div class="row2"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn main" id="prevDl">Download</button></div>
+  </div>
+</div>
+<div class="sheet-bg" id="catSheet">
+  <div class="sheet">
+    <h3 class="poster">choose <i>a</i> (category)</h3>
+    <div class="catlist" id="catList"></div>
   </div>
 </div>
 <div class="sheet-bg" id="installSheet">
@@ -400,7 +451,8 @@ function titleFor(c){ if(!titleCache.has(c.id)){ const L=layoutTitle(c.title,c.t
 function titleHTML(L){ return L.map(l=>`<div style="padding-left:${(l.ind*40).toFixed(1)}cqw">${l.words.map(w=>w.it?`<i>${esc(w.t)}</i>`:esc(w.t)).join(' ')}</div>`).join(''); }
 const vSize = n => n>280?2.75: n>220?3.0: n>160?3.3: n>100?3.7: 4.2;
 const rSize = n => n>280?2.9: n>220?3.2: n>160?3.6: n>100?4.2: n>60?5: 5.8;
-function cardHTML(c){
+function cardHTML(c,tk){
+  if(tk && THEMES[tk]) return themedCardHTML(c,tk);
   const L=look(c.cat), src=gradSrc(c.cat), {L:tl,s}=titleFor(c);
   return `<div class="inner">
     <div class="face front" style="--g:${CATCOL[c.cat]};--hl:${L.ink};--body:${L.ink}">
@@ -415,6 +467,28 @@ function cardHTML(c){
     <div class="face rear" style="--g:#0c0c10;--hl:${CATCOL[c.cat]};--body:#fbf8ff">
       <img class="bg" src="${src}" alt="" draggable="false"><div class="shade" style="background:rgba(8,8,12,.7)"></div>
       <div class="grain"></div>
+      <div class="fx">
+        <div class="rhl"><div>your</div><div><i>(response)</i></div></div>
+        <p class="rverse" style="--rs:${rSize(c.r.length)}cqw">${esc(c.r)}</p>
+        ${c.ctx?`<div class="ctx">Context: ${esc(c.ctx)}</div>`:''}
+        <div class="meta"><span>${esc(c.rr)}</span><b>promisecard<i>.co</i></b></div>
+      </div>
+    </div></div>`;
+}
+function themedCardHTML(c,tk){
+  const T=THEMES[tk], {L:tl,s}=titleFor(c);
+  return `<div class="inner">
+    <div class="face front" style="--g:#222;--hl:#fff;--body:#fff">
+      <div class="tbg" style="background:${T.bg}"></div>${decoSVG(tk)}<div class="shade" style="background:linear-gradient(0deg,rgba(0,0,0,.42),rgba(0,0,0,0) 58%)"></div>
+      <div class="grain"></div>
+      <div class="fx">
+        <div class="hl" style="font-size:${s.toFixed(2)}cqw">${titleHTML(tl)}</div>
+        <p class="verse" style="--vs:${vSize(c.p.length)}cqw">${esc(c.p)}</p>
+        <div class="meta"><span>${esc(c.pr)}</span><b>promisecard<i>.co</i></b></div>
+      </div>
+    </div>
+    <div class="face rear" style="--g:#0c0c10;--hl:#fff;--body:#fbf8ff">
+      <div class="tbg" style="background:${T.bg}"></div><div class="shade" style="background:rgba(8,8,12,.62)"></div><div class="grain"></div>
       <div class="fx">
         <div class="rhl"><div>your</div><div><i>(response)</i></div></div>
         <p class="rverse" style="--rs:${rSize(c.r.length)}cqw">${esc(c.r)}</p>
@@ -439,16 +513,30 @@ const DAY=['sunday','monday','tuesday','wednesday','thursday','friday','saturday
 
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),2200); }
 
-/* ================= NAV ================= */
-let screen='home';
-function go(name){
+/* ================= NAV =================
+   Every screen, card and sheet adds a step to the browser history, so the phone's back
+   button walks back through the app (sheet, card, screen, home) instead of leaving it. */
+let screen='home', sendMode=false;
+const navStack=[];
+try{ history.replaceState({lvl:0},'',location.href); }catch(e){}
+function pushNav(tag,url){ navStack.push(tag); try{ history.pushState({lvl:navStack.length},'',url||location.href); }catch(e){} }
+function popTo(n){ while(navStack.length>n){ const tag=navStack.pop();
+  if(tag==='sheet') closeSheets(); else if(tag==='focus') closeFocus(); else if(tag==='gift') closeGift(); else if(tag==='screen') go('home',true); } }
+window.addEventListener('popstate',e=>{ popTo((e.state&&e.state.lvl)||0); });
+function navBack(tag,fallback){ if(navStack.length && navStack[navStack.length-1]===tag) history.back(); else fallback(); }
+function go(name,fromNav){
+  if(!fromNav && name!=='home' && !navStack.includes('screen')) pushNav('screen');
+  if(name==='home'){ sendMode=false; }
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+name));
   screen=name; window.scrollTo(0,0);
+  if(name==='browse'){ document.getElementById('browseTitle').innerHTML=sendMode?'send <i>a</i> (promise)':'draw <i>your</i> (promise)'; document.getElementById('browseHint').textContent=sendMode?'pick a card to send':'swipe down for the next · tap to open'; }
   if(name==='home') renderHome();
   if(name==='browse') { requestAnimationFrame(renderStack); }
   if(name==='mine') renderMine();
 }
-document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b) go(b.dataset.go); });
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(!b) return;
+  if(b.dataset.go==='home'){ navBack('screen',()=>go('home',true)); return; }
+  sendMode=b.dataset.mode==='send'; go(b.dataset.go); });
 
 /* ================= HOME ================= */
 function renderHome(){
@@ -492,13 +580,16 @@ const stage=document.getElementById('stage');
 let s=0, sTarget=null, raf=0;
 const pool=new Map();
 const mod=(a,n)=>((a%n)+n)%n;
+let ORDER=CARDS.map((_,i)=>i), catSel=-1;
+const wraps=()=>ORDER.length>12;
 function renderStack(){
   if(screen!=='browse') return;
   const H=stage.clientHeight, cw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')), ch=cw/1.586;
-  const baseY=Math.max(240,H-ch-10);
+  const baseY=Math.max(240,H-ch-10), L=ORDER.length;
   const keep=new Set(), j0=Math.floor(s)-2;
   for(let j=j0;j<=j0+10;j++){
-    const i=mod(j,N), d=j-s; keep.add(i);
+    if(!wraps() && (j<0||j>=L)) continue;
+    const i=ORDER[mod(j,L)], d=j-s; keep.add(i);
     let el=pool.get(i); if(!el){ el=makeCard(CARDS[i]); pool.set(i,el); stage.appendChild(el); }
     let y,z,rx,op,br;
     if(d>=0){ const e=Math.min(d,9); y=baseY-e*58+e*e*2.6; z=-e*70; rx=30; op=d>7?Math.max(0,8-d):1; br=1-e*.07; }
@@ -508,35 +599,48 @@ function renderStack(){
     el.style.opacity=op; el.style.zIndex=Math.round(1000-d*10); el.style.pointerEvents=op<.3?'none':'';
   }
   for(const [i,el] of pool) if(!keep.has(i)){ el.remove(); pool.delete(i); }
-  const cur=mod(Math.round(s),N);
-  document.getElementById('counter').textContent=`${pad3(cur+1)} / ${N}`;
-  document.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('on',+ch.dataset.cat===CARDS[cur].cat));
+  document.getElementById('counter').textContent=`${mod(Math.round(s),L)+1} of ${L}`;
 }
+function clampS(t){ return wraps()?t:Math.max(0,Math.min(ORDER.length-1,t)); }
 function tick(){ raf=0; if(sTarget===null) return; const diff=sTarget-s; s+=diff*.16; if(Math.abs(diff)<.002){ s=sTarget; sTarget=null; } renderStack(); if(sTarget!==null) raf=requestAnimationFrame(tick); }
-function glideTo(t){ sTarget=t; if(!raf) raf=requestAnimationFrame(tick); }
+function glideTo(t){ sTarget=clampS(t); if(!raf) raf=requestAnimationFrame(tick); }
 let down=null;
 stage.addEventListener('pointerdown',e=>{ down={y:e.clientY,s0:s,moved:false,hist:[[performance.now(),e.clientY]]}; });
 window.addEventListener('pointermove',e=>{ if(!down) return; const dy=e.clientY-down.y;
   if(!down.moved && Math.abs(dy)>6){ down.moved=true; sTarget=null; stage.classList.remove('anim'); }
-  if(down.moved){ s=down.s0+dy/90; down.hist.push([performance.now(),e.clientY]); if(down.hist.length>6) down.hist.shift(); renderStack(); } });
+  if(down.moved){ s=wraps()?down.s0+dy/90:Math.max(-.5,Math.min(ORDER.length-.5,down.s0+dy/90)); down.hist.push([performance.now(),e.clientY]); if(down.hist.length>6) down.hist.shift(); renderStack(); } });
 window.addEventListener('pointerup',e=>{ if(!down) return; const d=down; down=null;
   if(d.moved){ const [t0,y0]=d.hist[0]; const v=(e.clientY-y0)/Math.max(16,performance.now()-t0)/90; glideTo(Math.round(s+v*260)); return; }
   if(screen!=='browse') return;
   const hit=document.elementFromPoint(e.clientX,e.clientY), card=hit&&hit.closest('#stage .pc');
-  if(card) openFocus(+card.dataset.id,{from:'browse',rect:card.getBoundingClientRect(),el:card}); });
+  if(card) openFocus(+card.dataset.id,{from:'browse',rect:card.getBoundingClientRect(),el:card,send:sendMode}); });
 window.addEventListener('pointercancel',()=>{ down=null; });
 let wheelT; stage.addEventListener('wheel',e=>{ e.preventDefault(); sTarget=null; s+=e.deltaY*.004; renderStack(); clearTimeout(wheelT); wheelT=setTimeout(()=>glideTo(Math.round(s)),140); },{passive:false});
 stage.addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'){ e.preventDefault(); glideTo(Math.round(sTarget??s)+1); }
   else if(e.key==='ArrowUp'){ e.preventDefault(); glideTo(Math.round(sTarget??s)-1); }
-  else if(e.key==='Enter'){ e.preventDefault(); const i=mod(Math.round(s),N); const el=pool.get(i); openFocus(i+1,{from:'browse',rect:el&&el.getBoundingClientRect(),el}); }
+  else if(e.key==='Enter'){ e.preventDefault(); const i=ORDER[mod(Math.round(s),ORDER.length)]; const el=pool.get(i); openFocus(i+1,{from:'browse',rect:el&&el.getBoundingClientRect(),el,send:sendMode}); }
 });
-const chips=document.getElementById('chips');
-chips.innerHTML=CATS.map((n,i)=>`<button class="chip" data-cat="${i}" style="--a:${CATCOL[i]}"><b></b>${esc(n.toLowerCase())}</button>`).join('');
-chips.addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b) return;
-  const first=CARDS.findIndex(c=>c.cat===+b.dataset.cat); const base=Math.round(s); let best=null;
-  for(let k=-1;k<=1;k++){ const j=Math.floor(base/N+k)*N+first; if(best===null||Math.abs(j-s)<Math.abs(best-s)) best=j; }
-  glideTo(best); });
+function resetStack(order,from){ ORDER=order; pool.forEach(el=>el.remove()); pool.clear(); s=from; sTarget=null; renderStack(); glideTo(0); }
+function shuffleArr(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+document.getElementById('shufBtn').addEventListener('click',()=>{
+  stage.animate([{transform:'none'},{transform:'translateX(-8px) rotate(-1deg)'},{transform:'translateX(8px) rotate(1deg)'},{transform:'none'}],{duration:420,easing:'ease-in-out'});
+  resetStack(shuffleArr(ORDER), wraps()? -6 : Math.min(ORDER.length-1,4));
+  toast('Shuffled. Pick the card that speaks to you');
+});
+function catOrder(c){ return c<0? CARDS.map((_,i)=>i) : CARDS.map((x,i)=>x.cat===c?i:-1).filter(i=>i>=0); }
+function renderCats(){
+  const counts=CATS.map((_,i)=>CARDS.filter(c=>c.cat===i).length);
+  document.getElementById('catList').innerHTML=[`<button data-c="-1" class="${catSel<0?'on':''}"><b style="background:conic-gradient(#7cc8ff,#ff6ef0,#ff1a8c,#ff5a1f,#d9f23a,#4fe07c,#64d6ff,#7cc8ff)"></b><span>All promises</span><small>${N}</small></button>`]
+    .concat(CATS.map((n,i)=>`<button data-c="${i}" class="${catSel===i?'on':''}"><b style="background:${CATCOL[i]}"></b><span>${esc(n)}</span><small>${counts[i]}</small></button>`)).join('');
+}
+document.getElementById('catBtn').addEventListener('click',()=>{ renderCats(); openSheet('catSheet'); });
+document.getElementById('catList').addEventListener('click',e=>{ const b=e.target.closest('[data-c]'); if(!b) return;
+  catSel=+b.dataset.c;
+  document.getElementById('catLbl').textContent=catSel<0?'all promises':CATS[catSel].toLowerCase();
+  document.getElementById('catDot').style.background=catSel<0?'':CATCOL[catSel];
+  navBack('sheet',closeSheets); resetStack(catOrder(catSel), catSel<0? -4 : 2);
+});
 
 /* ================= FOCUS ================= */
 const focus=document.getElementById('focus'), fcard=document.getElementById('fcard');
@@ -551,8 +655,9 @@ const ICONS={
   trash:`<svg viewBox="0 0 48 48"><defs><linearGradient id="i10" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5b63"/><stop offset="1" stop-color="#2b2b30"/></linearGradient></defs><rect x="11" y="13" width="26" height="30" rx="6" fill="url(#i10)"/><rect x="8" y="8" width="32" height="7" rx="3.5" fill="#8a8a94" opacity=".9"/><path d="M20 21v14M28 21v14" stroke="#cfcfd8" stroke-width="2.6" stroke-linecap="round"/></svg>`,
 };
 function openFocus(id,opt={}){
+  const already=focus.classList.contains('on');
   cur=byId(id); curSaved=opt.saved||null; curFrom=opt.from;
-  fcard.className='pc'; fcard.innerHTML=cardHTML(cur);
+  fcard.className='pc'; fcard.innerHTML=cardHTML(cur,curSaved&&curSaved.theme);
   document.getElementById('fCat').textContent=CATS[cur.cat].toLowerCase();
   const note=document.getElementById('fNote');
   if(curSaved){ const d=parseISO(curSaved.date); note.innerHTML=`<b>For:</b> ${esc(curSaved.note)} · ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`+(curSaved.msg?`<span style="display:block;margin-top:6px;font:italic 16px/1.4 'PC Serif',serif;color:#cfcbe0">“${esc(curSaved.msg)}”</span>`:''); note.style.display='block'; } else note.style.display='none';
@@ -563,6 +668,8 @@ function openFocus(id,opt={}){
   if(opt.reveal) acts.push(['again','Another']);
   document.getElementById('fActions').innerHTML=acts.map(([k,l])=>`<button class="act" data-act="${k}">${ICONS[k]}<span>${l}</span></button>`).join('');
   focus.classList.add('on'); document.body.style.overflow='hidden';
+  if(!already) pushNav('focus');
+  if(opt.send) setTimeout(openSend,520);
   const to=fcard.getBoundingClientRect(), r=opt.rect;
   const start = r && r.width ? `translate(${r.left+r.width/2-(to.left+to.width/2)}px,${r.top+r.height/2-(to.top+to.height/2)}px) scale(${r.width/to.width})` : 'translateY(40px) scale(.9)';
   fcard.animate([{transform:start+(opt.reveal?' rotateY(-90deg)':''),opacity:r?1:0},{transform:'none',opacity:1}],{duration:opt.reveal?650:560,easing:'cubic-bezier(.2,.9,.25,1.08)'});
@@ -575,19 +682,19 @@ function closeFocus(){
   if(screen==='home') renderHome();
   if(screen==='mine') renderMine();
 }
-document.getElementById('fClose').addEventListener('click',closeFocus);
+document.getElementById('fClose').addEventListener('click',()=>navBack('focus',closeFocus));
 function flip(){ fcard.classList.toggle('flip'); document.getElementById('fHint').textContent=fcard.classList.contains('flip')?'tap to see the promise again':'tap the card to see your response'; }
 fcard.addEventListener('click',flip);
 fcard.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(document.querySelector('.sheet-bg.on')) closeSheets(); else if(focus.classList.contains('on')) closeFocus(); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(document.querySelector('.sheet-bg.on')) navBack('sheet',closeSheets); else if(focus.classList.contains('on')) navBack('focus',closeFocus); } });
 document.getElementById('fActions').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
   if(a==='save') openSave();
-  if(a==='trash'){ saved=saved.filter(x=>x.key!==curSaved.key); store.set('saved',saved); toast('Removed from my cards'); closeFocus(); }
+  if(a==='trash'){ saved=saved.filter(x=>x.key!==curSaved.key); store.set('saved',saved); toast('Removed from my cards'); navBack('focus',closeFocus); }
   if(a==='send') openSend();
   if(a==='story') shareImage('story');
   if(a==='wall') shareImage('wallpaper');
-  if(a==='again'){ closeFocus(); setTimeout(()=>drawRandom(),120); }
+  if(a==='again'){ fcard.classList.remove('flip'); drawRandom(); }
 });
 
 /* ================= SAVE ================= */
@@ -597,18 +704,19 @@ document.getElementById('sugg').addEventListener('click',e=>{ const b=e.target.c
 function openSave(){
   document.getElementById('saveWhich').textContent=`${cur.title.toLowerCase()} · ${cur.pr}`;
   document.getElementById('sNote').value=''; document.getElementById('sDate').value=todayISO();
-  document.getElementById('saveSheet').classList.add('on'); setTimeout(()=>document.getElementById('sNote').focus(),300);
+  openSheet('saveSheet'); setTimeout(()=>document.getElementById('sNote').focus(),300);
 }
 document.getElementById('saveForm').addEventListener('submit',e=>{
   e.preventDefault();
   const note=document.getElementById('sNote').value.trim(), date=document.getElementById('sDate').value||todayISO();
   if(!note) return;
   saved.unshift({key:Date.now()+'-'+cur.id,id:cur.id,note,date}); store.set('saved',saved);
-  closeSheets(); toast('Saved to my cards');
+  navBack('sheet',closeSheets); toast('Saved to my cards');
   const b=document.querySelector('[data-act="save"]'); if(b){ b.innerHTML=ICONS.saved+'<span>Saved</span>'; b.dataset.act='saved-done'; }
 });
 function closeSheets(){ document.querySelectorAll('.sheet-bg').forEach(s=>s.classList.remove('on')); }
-document.querySelectorAll('.sheet-bg').forEach(bg=>bg.addEventListener('click',e=>{ if(e.target===bg||e.target.closest('[data-close]')) closeSheets(); }));
+function openSheet(id){ const el=document.getElementById(id); if(!el.classList.contains('on')){ if(!document.querySelector('.sheet-bg.on')) pushNav('sheet'); document.querySelectorAll('.sheet-bg.on').forEach(s=>s.classList.remove('on')); el.classList.add('on'); } }
+document.querySelectorAll('.sheet-bg').forEach(bg=>bg.addEventListener('click',e=>{ if(e.target===bg||e.target.closest('[data-close]')) navBack('sheet',closeSheets); }));
 
 /* ================= MY CARDS ================= */
 function renderMine(){
@@ -617,8 +725,9 @@ function renderMine(){
   g.style.display='grid';
   const list=[...saved].sort((a,b)=>b.date.localeCompare(a.date));
   g.innerHTML=list.map(x=>{ const c=byId(x.id), d=parseISO(x.date);
-    const L=look(c.cat);
-    return `<button class="tile saved" data-key="${esc(x.key)}" style="color:${L.ink}"><img class="bgi" src="${gradSrc(c.cat)}" alt=""><span class="bgx" style="background:${L.shade}"></span><span class="in"><span class="big-num">${d.getDate()}</span><span class="mo">${MON[d.getMonth()]} ${d.getFullYear()}</span><span class="note">${esc(x.note)}</span><span class="ttl">${esc(c.title.toLowerCase())}</span></span></button>`; }).join('');
+    const L=x.theme&&THEMES[x.theme]?{ink:'#fff',shade:'linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 60%)'}:look(c.cat);
+    const bg=x.theme&&THEMES[x.theme]?`<span class="bgi" style="background:${THEMES[x.theme].bg}"></span>${decoSVG(x.theme).replace('class="deco"','class="deco bgi"')}`:`<img class="bgi" src="${gradSrc(c.cat)}" alt="">`;
+    return `<button class="tile saved" data-key="${esc(x.key)}" style="color:${L.ink}">${bg}<span class="bgx" style="background:${L.shade}"></span><span class="in"><span class="big-num">${d.getDate()}</span><span class="mo">${MON[d.getMonth()]} ${d.getFullYear()}</span><span class="note">${esc(x.note)}</span><span class="ttl">${esc(c.title.toLowerCase())}</span></span></button>`; }).join('');
 }
 document.getElementById('mineGrid').addEventListener('click',e=>{ const t=e.target.closest('.saved'); if(!t) return; const x=saved.find(s=>s.key===t.dataset.key); if(x) openFocus(x.id,{from:'mine',saved:x,rect:t.getBoundingClientRect()}); });
 
@@ -710,28 +819,122 @@ async function shareImage(kind){
   document.getElementById('prevMsg').textContent = kind==='story'
     ? 'Save it, then add it to your Instagram Story. On your phone, press and hold the image to save it.'
     : 'Save it, then set it as your lock screen in Settings › Wallpaper. On your phone, press and hold the image to save it.';
-  document.getElementById('prevSheet').classList.add('on');
+  openSheet('prevSheet');
+}
+
+/* ================= CELEBRATION TEMPLATES =================
+   Five occasions get their own colours and decorations, on the card and on the friend's page.
+   Decorations are drawn in a 160 x 101 space (the card's shape) and kept to the right-hand side,
+   away from the headline and the verse. */
+let decoN=0;
+function seeded(seed){ let r=seed; return ()=>(r=(r*9301+49297)%233280)/233280; }
+const star5=(cx,cy,R,r)=>{ let p=''; for(let k=0;k<10;k++){ const a=-Math.PI/2+k*Math.PI/5, rad=k%2?r:R; p+=`${(cx+Math.cos(a)*rad).toFixed(2)},${(cy+Math.sin(a)*rad).toFixed(2)} `; } return `<polygon points="${p}"/>`; };
+const spark=(cx,cy,s)=>`<path d="M${cx},${cy-s}Q${cx+s*.18},${cy-s*.18} ${cx+s},${cy}Q${cx+s*.18},${cy+s*.18} ${cx},${cy+s}Q${cx-s*.18},${cy+s*.18} ${cx-s},${cy}Q${cx-s*.18},${cy-s*.18} ${cx},${cy-s}Z"/>`;
+const heartP=(x,y,s)=>`<path d="M${x},${y+s*.35}C${x-s*.9},${y-s*.2} ${x-s*.5},${y-s*.9} ${x},${y-s*.45}C${x+s*.5},${y-s*.9} ${x+s*.9},${y-s*.2} ${x},${y+s*.35}Z"/>`;
+function decoSVG(key){
+  const u='d'+(decoN++), R=seeded(key.length*97+7);
+  let defs='', g='';
+  if(key==='birthday'){
+    defs=`<radialGradient id="${u}a" cx=".35" cy=".3"><stop offset="0" stop-color="#bcd0ff"/><stop offset="1" stop-color="#3d5cff"/></radialGradient>
+      <radialGradient id="${u}b" cx=".35" cy=".3"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffd6ec"/></radialGradient>
+      <radialGradient id="${u}c" cx=".35" cy=".3"><stop offset="0" stop-color="#fff7b0"/><stop offset="1" stop-color="#ffc21a"/></radialGradient>`;
+    const cols=['#ffffff','#ffe14a','#3d5cff','#7a2cff','#00d1b2'];
+    for(let k=0;k<26;k++){ const x=60+R()*100, y=R()*100, r=R()*180; g+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="2.2" height="4.4" rx=".6" fill="${cols[k%5]}" opacity=".9" transform="rotate(${r.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }
+    [[108,20,7,9,'c'],[140,22,8,10,'b'],[124,32,9,11,'a']].forEach(([x,y,rx,ry,c])=>{
+      g+=`<path d="M${x},${y+ry} Q${x-4},${y+ry+14} ${x+2},${y+ry+26} T${x-1},${y+ry+46}" stroke="#fff" stroke-width=".5" fill="none" opacity=".8"/>`;
+      g+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${u}${c})"/><path d="M${x-1.4},${y+ry+.2}L${x+1.4},${y+ry+.2}L${x},${y+ry-1.4}Z" fill="#fff" opacity=".85"/><ellipse cx="${x-rx*.35}" cy="${y-ry*.4}" rx="${rx*.22}" ry="${ry*.3}" fill="#fff" opacity=".55"/>`;
+    });
+  }
+  if(key==='anniversary'){
+    defs=`<linearGradient id="${u}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e3b25a"/><stop offset="1" stop-color="#fff0b8"/></linearGradient>`;
+    for(let k=0;k<14;k++){ const x=70+R()*90, y=R()*100; g+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.4" ry="1.3" fill="#ffd0dc" opacity="${(.4+R()*.5).toFixed(2)}" transform="rotate(${(R()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }
+    g+=`<g fill="#ffb3c7" opacity=".85">${heartP(104,18,5)}${heartP(150,60,4)}${heartP(112,58,3)}</g>`;
+    g+=`<circle cx="122" cy="32" r="12" fill="none" stroke="url(#${u}r)" stroke-width="2.8"/><circle cx="137" cy="38" r="12" fill="none" stroke="url(#${u}r)" stroke-width="2.8"/>
+        <path d="M118.5,18.5 L122,14.6 L125.5,18.5 L122,22.2Z" fill="#ffffff"/><circle cx="122" cy="18.4" r="5" fill="#fff" opacity=".25"/>`;
+  }
+  if(key==='christmas'){
+    defs=`<radialGradient id="${u}o" cx=".35" cy=".3"><stop offset="0" stop-color="#ff9a9a"/><stop offset=".55" stop-color="#d4142a"/><stop offset="1" stop-color="#6a000e"/></radialGradient>
+      <radialGradient id="${u}p" cx=".35" cy=".3"><stop offset="0" stop-color="#fff6c0"/><stop offset=".55" stop-color="#e2ae3a"/><stop offset="1" stop-color="#7a5010"/></radialGradient>`;
+    for(let k=0;k<30;k++){ g+=`<circle cx="${(R()*160).toFixed(1)}" cy="${(R()*101).toFixed(1)}" r="${(.4+R()*.9).toFixed(2)}" fill="#fff" opacity="${(.35+R()*.5).toFixed(2)}"/>`; }
+    const branch=(pts,len)=>{ let s=`<path d="M${pts.map(p=>p.join(',')).join(' L')}" stroke="#3b7a4a" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+      for(let i=0;i<pts.length-1;i++){ const [x0,y0]=pts[i],[x1,y1]=pts[i+1]; for(let t=0;t<1;t+=.12){ const x=x0+(x1-x0)*t, y=y0+(y1-y0)*t, a=Math.atan2(y1-y0,x1-x0);
+        [1,-1].forEach(sd=>{ const b=a+sd*1.05, l=len*(.7+R()*.4); s+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+Math.cos(b)*l).toFixed(1)}" y2="${(y+Math.sin(b)*l).toFixed(1)}" stroke="${R()>.5?'#2f8a4f':'#1f6b3c'}" stroke-width="1" stroke-linecap="round"/>`; }); } }
+      return s; };
+    g+=branch([[164,4],[140,9],[118,8],[100,14]],6)+branch([[164,46],[150,40],[136,36]],5);
+    g+=`<line x1="118" y1="8" x2="118" y2="22" stroke="#e8d39a" stroke-width=".4"/><rect x="116.3" y="21" width="3.4" height="2.4" rx=".5" fill="#e2ae3a"/><circle cx="118" cy="29" r="6.4" fill="url(#${u}o)"/><ellipse cx="116" cy="26.6" rx="1.6" ry="1" fill="#fff" opacity=".6"/>
+        <line x1="134" y1="9" x2="134" y2="30" stroke="#e8d39a" stroke-width=".4"/><rect x="132.6" y="29" width="2.8" height="2" rx=".4" fill="#e2ae3a"/><circle cx="134" cy="35" r="5" fill="url(#${u}p)"/><ellipse cx="132.4" cy="33.2" rx="1.2" ry=".8" fill="#fff" opacity=".6"/>
+        <line x1="150" y1="40" x2="150" y2="50" stroke="#e8d39a" stroke-width=".4"/><circle cx="150" cy="54" r="4" fill="url(#${u}o)"/>
+        <g fill="#ffe08a">${star5(104,10,4.4,1.8)}</g>`;
+  }
+  if(key==='easter'){
+    defs=`<radialGradient id="${u}s"><stop offset="0" stop-color="#fff6d0"/><stop offset=".35" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb05a" stop-opacity="0"/></radialGradient>`;
+    g+=`<circle cx="136" cy="74" r="48" fill="url(#${u}s)"/>`;
+    for(let k=0;k<11;k++){ const a=(-170+k*16)*Math.PI/180; g+=`<polygon points="136,74 ${(136+Math.cos(a-.03)*90).toFixed(1)},${(74+Math.sin(a-.03)*90).toFixed(1)} ${(136+Math.cos(a+.03)*90).toFixed(1)},${(74+Math.sin(a+.03)*90).toFixed(1)}" fill="#fff3c4" opacity=".16"/>`; }
+    g+=`<path d="M88,101 Q118,64 160,70 L160,101Z" fill="#3a1d4a"/><rect x="133.6" y="38" width="3.4" height="30" fill="#2a1236"/><rect x="126" y="46" width="18.6" height="3.2" fill="#2a1236"/>`;
+    [[104,86],[114,80],[150,76],[96,92]].forEach(([x,y])=>{ for(let p=0;p<5;p++){ const a=p/5*Math.PI*2; g+=`<ellipse cx="${(x+Math.cos(a)*2.2).toFixed(1)}" cy="${(y+Math.sin(a)*2.2).toFixed(1)}" rx="1.9" ry="1.2" transform="rotate(${(a*57.3).toFixed(0)} ${(x+Math.cos(a)*2.2).toFixed(1)} ${(y+Math.sin(a)*2.2).toFixed(1)})" fill="#fff"/>`; } g+=`<circle cx="${x}" cy="${y}" r="1.1" fill="#ffd24a"/>`; });
+  }
+  if(key==='newyear'){
+    const burst=(cx,cy,r,col,n)=>{ let s=`<circle cx="${cx}" cy="${cy}" r="${r*1.1}" fill="${col}" opacity=".12"/>`; for(let k=0;k<n;k++){ const a=k/n*Math.PI*2, r0=r*.25, r1=r*(.85+R()*.25);
+      s+=`<line x1="${(cx+Math.cos(a)*r0).toFixed(1)}" y1="${(cy+Math.sin(a)*r0).toFixed(1)}" x2="${(cx+Math.cos(a)*r1).toFixed(1)}" y2="${(cy+Math.sin(a)*r1).toFixed(1)}" stroke="${col}" stroke-width=".8" stroke-linecap="round"/><circle cx="${(cx+Math.cos(a)*(r1+1.6)).toFixed(1)}" cy="${(cy+Math.sin(a)*(r1+1.6)).toFixed(1)}" r=".9" fill="${col}"/>`; } return s; };
+    g+=burst(128,24,17,'#ffd76a',18)+burst(150,52,11,'#ff7ad0',14)+burst(104,44,9,'#7ae8ff',12);
+    g+=`<g fill="#fff1b0">${spark(96,14,3)}${spark(146,10,2.2)}${spark(116,62,2.6)}${spark(158,30,1.8)}</g>`;
+    for(let k=0;k<16;k++) g+=`<circle cx="${(70+R()*90).toFixed(1)}" cy="${(R()*100).toFixed(1)}" r="${(.3+R()*.6).toFixed(2)}" fill="#ffe9a8" opacity=".8"/>`;
+  }
+  return `<svg class="deco" viewBox="0 0 160 101" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs>${defs}</defs>${g}</svg>`;
+}
+const THEMES={
+  birthday:{label:'Happy birthday', bg:'linear-gradient(140deg,#ff3d8b 0%,#ff6a4a 50%,#ffb83d 100%)', glow:'rgba(255,80,150,.35)', particles:'confetti', colors:['#ffffff','#ffe14a','#3d5cff','#7a2cff','#00d1b2'],
+    head:n=>['happy','<i>birthday,</i>',`(${n})`],
+    note:n=>`Happy birthday, ${n||'friend'}! I prayed for you today, and this is the promise I got for your new year of life.`},
+  anniversary:{label:'Wedding anniversary', bg:'linear-gradient(150deg,#3a1020 0%,#8a2a4a 52%,#d89a74 100%)', glow:'rgba(255,170,190,.3)', particles:'petals', colors:['#ffd0dc','#ffffff','#f3c98a'],
+    head:n=>['happy','<i>anniversary,</i>',`(${n})`],
+    note:n=>`Happy anniversary, ${n||'friends'}! Thanking God for your marriage. Here is a promise I prayed over for you both.`},
+  christmas:{label:'Merry Christmas', bg:'linear-gradient(150deg,#0f4a33 0%,#0a2e20 55%,#5a0a16 100%)', glow:'rgba(220,30,50,.32)', particles:'snow', colors:['#ffffff'],
+    head:n=>['merry','<i>christmas,</i>',`(${n})`],
+    note:n=>`Merry Christmas, ${n||'friend'}! Praying the peace of Christ over you this season. This promise is for you.`},
+  easter:{label:'Happy Easter', bg:'linear-gradient(170deg,#3e2478 0%,#b4528a 52%,#ffb85a 100%)', glow:'rgba(255,200,120,.32)', particles:'petals', colors:['#ffffff','#fff1b0','#ffd6ec'],
+    head:n=>['happy','<i>easter,</i>',`(${n})`],
+    note:n=>`Happy Easter, ${n||'friend'}! He is risen. I prayed for you and this is the word I got for you.`},
+  newyear:{label:'Happy New Year', bg:'radial-gradient(90% 80% at 80% 20%,#3a2a8a 0%,transparent 60%),linear-gradient(160deg,#0c0a2a 0%,#1a1046 60%,#2a1450 100%)', glow:'rgba(255,210,110,.26)', particles:'sparkle', colors:['#ffd76a','#ff7ad0','#7ae8ff'],
+    head:n=>['happy','<i>new year,</i>',`(${n})`],
+    note:n=>`Happy New Year, ${n||'friend'}! I prayed over your year ahead, and this is the promise I got for you.`},
+};
+const OCCASIONS=[
+  {l:'Praying for you'},{l:'Be encouraged'},{l:'Happy birthday',t:'birthday'},{l:'Wedding anniversary',t:'anniversary'},
+  {l:'Merry Christmas',t:'christmas'},{l:'Happy Easter',t:'easter'},{l:'Happy New Year',t:'newyear'},
+  {l:'Thinking of you'},{l:'Get well soon'},{l:'Congratulations'},
+];
+function particlesHTML(key){
+  const T=THEMES[key]; if(!T) return '';
+  const R=seeded(31); let s='';
+  for(let k=0;k<22;k++){
+    const left=(R()*100).toFixed(1), delay=(-R()*12).toFixed(2), dur=(8+R()*8).toFixed(2), col=T.colors[k%T.colors.length], size=(4+R()*6).toFixed(1);
+    s+=`<i class="pt ${T.particles}" style="left:${left}%;--d:${delay}s;--t:${dur}s;--c:${col};--s:${size}px"></i>`;
+  }
+  return s;
 }
 
 /* ================= SEND A PROMISE TO A FRIEND =================
    The whole message travels inside the link (?g=...), so nothing is stored on a server. */
-const OCCASIONS=['Praying for you','Be encouraged','Happy birthday','Thinking of you','Get well soon','Congratulations','Happy New Year'];
-const noteTemplate=n=>`Dear ${n||'friend'}, I was praying for you and this is the word I got for you. Do have a look at it.`;
-let gOcc=OCCASIONS[0], noteEdited=false;
+const plainNote=n=>`Dear ${n||'friend'}, I was praying for you and this is the word I got for you. Do have a look at it.`;
+const noteFor=(occ,n)=>{ const o=OCCASIONS.find(x=>x.l===occ); return o&&o.t?THEMES[o.t].note(n):plainNote(n); };
+const themeOf=occ=>{ const o=OCCASIONS.find(x=>x.l===occ); return o&&o.t||null; };
+let gOcc=OCCASIONS[0].l, noteEdited=false;
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-const occBox=document.getElementById('gOcc');
-occBox.innerHTML=OCCASIONS.map(o=>`<button type="button">${esc(o)}</button>`).join('');
-occBox.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; gOcc=b.textContent; [...occBox.children].forEach(x=>x.classList.toggle('on',x===b)); });
+const occBox=document.getElementById('gOcc'), sendPrev=document.getElementById('sendPrev');
+occBox.innerHTML=OCCASIONS.map(o=>`<button type="button">${o.t?'✦ ':''}${esc(o.l)}</button>`).join('');
 const gTo=document.getElementById('gTo'), gNote=document.getElementById('gNote'), gFrom=document.getElementById('gFrom');
-gTo.addEventListener('input',()=>{ if(!noteEdited) gNote.value=noteTemplate(gTo.value.trim()); });
+function setOcc(i){ gOcc=OCCASIONS[i].l; [...occBox.children].forEach((x,k)=>x.classList.toggle('on',k===i)); if(!noteEdited) gNote.value=noteFor(gOcc,gTo.value.trim()); if(cur) sendPrev.innerHTML=cardHTML(cur,themeOf(gOcc)); }
+occBox.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; setOcc([...occBox.children].indexOf(b)); });
+gTo.addEventListener('input',()=>{ if(!noteEdited) gNote.value=noteFor(gOcc,gTo.value.trim()); });
 gNote.addEventListener('input',()=>{ noteEdited=true; });
 function openSend(){
   document.getElementById('sendWhich').textContent=`${cur.title.toLowerCase()} · ${cur.pr}`;
   document.getElementById('sendEdit').hidden=false; document.getElementById('sendDone').hidden=true;
-  gTo.value=''; noteEdited=false; gNote.value=noteTemplate(''); gFrom.value=store.get('myname','');
-  gOcc=OCCASIONS[0]; [...occBox.children].forEach((x,i)=>x.classList.toggle('on',i===0));
-  document.getElementById('sendSheet').classList.add('on'); setTimeout(()=>gTo.focus(),300);
+  gTo.value=''; noteEdited=false; gFrom.value=store.get('myname','');
+  setOcc(0);
+  openSheet('sendSheet'); setTimeout(()=>gTo.focus({preventScroll:true}),300);
 }
 let gUrl='', gText='';
 document.getElementById('sendForm').addEventListener('submit',e=>{
@@ -739,12 +942,13 @@ document.getElementById('sendForm').addEventListener('submit',e=>{
   const to=gTo.value.trim(), from=gFrom.value.trim(), note=gNote.value.trim();
   if(!to||!from) return;
   store.set('myname',from);
-  const code=b64e(JSON.stringify({v:1,i:cur.id,t:to,f:from,o:gOcc,n:note}));
+  const code=b64e(JSON.stringify({v:1,i:cur.id,t:to,f:from,o:gOcc,k:themeOf(gOcc)||undefined,n:note}));
   gUrl=`${location.origin}${location.pathname}?g=${code}`;
   gText=`${to}, ${from} sent you a promise card: ${gOcc.toLowerCase()}.`;
   document.getElementById('gLink').textContent=gUrl;
   document.getElementById('gWa').href='https://wa.me/?text='+encodeURIComponent(`${gText}\n${gUrl}`);
   document.getElementById('sendEdit').hidden=true; document.getElementById('sendDone').hidden=false;
+  document.getElementById('sendSheet').querySelector('.sheet').scrollTop=0;
 });
 document.getElementById('gCopy').addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(gUrl); toast('Link copied'); }catch(e){ toast('Press and hold the link to copy it'); } });
 document.getElementById('gShare').addEventListener('click',async()=>{
@@ -758,29 +962,35 @@ function readGift(){
     const code=new URLSearchParams(location.search).get('g'); if(!code) return null;
     const g=JSON.parse(b64d(code)), id=+g.i;
     if(!(id>=1&&id<=N)) return null;
-    const clip=(s,n)=>String(s||'').slice(0,n).trim();
-    return {id, to:clip(g.t,40), from:clip(g.f,40), occ:clip(g.o,40)||'A promise for you', note:clip(g.n,400)};
+    const clip=(v,n)=>String(v||'').slice(0,n).trim();
+    const occ=clip(g.o,40)||'A promise for you';
+    const k=THEMES[g.k]?g.k:themeOf(occ);
+    return {id, to:clip(g.t,40), from:clip(g.f,40), occ, note:clip(g.n,400), theme:k||null, code};
   }catch(e){ return null; }
 }
 function showGift(g){
-  gift=g; const c=byId(g.id), gc=document.getElementById('gcard');
+  gift=g; const c=byId(g.id), gc=document.getElementById('gcard'), el=document.getElementById('gift'), T=g.theme&&THEMES[g.theme];
+  const name=esc((g.to||'you').toLowerCase());
   document.getElementById('giftOcc').textContent=g.occ;
-  document.getElementById('giftTitle').innerHTML=`<div>a promise</div><div><i>for</i> (${esc(g.to.toLowerCase()||'you')})</div>`;
-  document.getElementById('giftNote').textContent=g.note||noteTemplate(g.to);
+  document.getElementById('giftTitle').innerHTML = T ? T.head(name).map(x=>`<div>${x}</div>`).join('') : `<div>a promise</div><div><i>for</i> (${name})</div>`;
+  document.getElementById('giftNote').textContent=g.note||noteFor(g.occ,g.to);
   document.getElementById('giftFrom').textContent=g.from?`— ${g.from}`:'';
-  gc.className='pc'; gc.innerHTML=cardHTML(c);
-  document.getElementById('gift').classList.add('on'); document.body.style.overflow='hidden';
+  el.classList.toggle('themed',!!T);
+  el.style.setProperty('--tg', T?`radial-gradient(90% 55% at 50% 0%,${T.glow},transparent 72%),#07070a`:'');
+  document.getElementById('giftFx').innerHTML=T?particlesHTML(g.theme):'';
+  gc.className='pc'; gc.innerHTML=cardHTML(c,g.theme);
+  el.classList.add('on'); document.body.style.overflow='hidden';
 }
 document.getElementById('gcard').addEventListener('click',()=>{ const gc=document.getElementById('gcard'); gc.classList.toggle('flip'); document.getElementById('gHint').textContent=gc.classList.contains('flip')?'tap to see the promise again':'tap the card to see the response'; });
-function closeGift(){ document.getElementById('gift').classList.remove('on'); document.body.style.overflow=''; try{ history.replaceState(null,'',location.pathname); }catch(e){} go('home'); }
-document.getElementById('giftOpen').addEventListener('click',closeGift);
+function closeGift(){ document.getElementById('gift').classList.remove('on'); document.body.style.overflow=''; document.getElementById('giftFx').innerHTML=''; if(screen!=='home') go('home',true); else renderHome(); }
+document.getElementById('giftOpen').addEventListener('click',()=>navBack('gift',closeGift));
 document.getElementById('giftSave').addEventListener('click',()=>{
   if(!gift) return;
   const note=`${gift.occ}${gift.from?` · from ${gift.from}`:''}`;
-  saved.unshift({key:Date.now()+'-'+gift.id,id:gift.id,note,date:todayISO(),from:gift.from,msg:gift.note}); store.set('saved',saved);
-  toast('Saved to my cards'); closeGift(); go('mine');
+  saved.unshift({key:Date.now()+'-'+gift.id,id:gift.id,note,date:todayISO(),from:gift.from,msg:gift.note,theme:gift.theme||undefined}); store.set('saved',saved);
+  toast('Saved to my cards'); navBack('gift',closeGift); setTimeout(()=>go('mine'),80);
 });
-{ const g=readGift(); if(g) showGift(g); }
+{ const g=readGift(); if(g){ try{ history.replaceState({lvl:0},'',location.pathname); }catch(e){} pushNav('gift',location.pathname+'?g='+g.code); showGift(g); } }
 
 /* ================= HOME-SCREEN INSTALL ================= */
 (()=>{
@@ -799,7 +1009,7 @@ document.getElementById('giftSave').addEventListener('click',()=>{
       ? ['Open <b>promisecard.co</b> in <b>Safari</b>.','Tap the <b>Share</b> button (the square with an arrow).','Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.']
       : ['Open the browser menu (<b>⋮</b> or <b>…</b>).','Tap <b>Install app</b> or <b>Add to Home screen</b>.','Confirm, and promisecard.co appears with your other apps.'];
     document.getElementById('installSteps').innerHTML=steps.map(s=>`<li>${s}</li>`).join('');
-    document.getElementById('installSheet').classList.add('on');
+    openSheet('installSheet');
   });
   if('serviceWorker' in navigator && !inFrame && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 })();
