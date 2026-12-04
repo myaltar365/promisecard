@@ -41,6 +41,12 @@ button{font:inherit;border:0;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:#1d1a2e;color:#fff;padding:12px 18px;border-radius:24px;font-size:14px;transition:transform .35s}
 .toast{visibility:hidden}.toast.on{transform:translate(-50%,0);visibility:visible}
 [hidden]{display:none!important}
+@media (min-width:960px){
+  main{max-width:1040px;padding:40px 32px 60px}
+  h1{font-size:72px}
+  #vDash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;align-items:start}
+  #vLogin{max-width:460px}
+}
 </style></head><body><main>
 <div class="top"><span class="cap">promisecard.co</span><button class="link" id="logout" hidden>Log out</button></div>
 <h1 class="poster">admin <i>(notifications)</i></h1>
@@ -60,6 +66,7 @@ button{font:inherit;border:0;cursor:pointer}
 </section>
 
 <section id="vDash" hidden>
+  <div class="colA">
   <div class="card stat"><div><div style="font-weight:500">People with the morning promise on</div><div class="cap" style="color:#4a4560;margin-top:6px">devices that will get your notifications</div></div><b id="subs">0</b></div>
 
   <form class="card" id="fSend">
@@ -72,7 +79,8 @@ button{font:inherit;border:0;cursor:pointer}
     <div class="err" id="sendErr" role="alert"></div>
     <button class="btn" id="sendBtn">Send to everyone</button>
   </form>
-
+  </div>
+  <div class="colB">
   <form class="card" id="fDaily">
     <div class="row"><h2 class="poster" style="margin:0">every <i>(morning)</i></h2><button type="button" class="switch on" id="dOn" role="switch" aria-checked="true" aria-label="Daily reminder on"></button></div>
     <p class="cap">Sent at 8:00 am in each person’s own time zone.</p>
@@ -82,6 +90,7 @@ button{font:inherit;border:0;cursor:pointer}
   </form>
 
   <div class="card"><h2 class="poster">sent <i>(so far)</i></h2><ul class="log" id="log"></ul></div>
+  </div>
 </section>
 <div class="toast" id="toast" role="status"></div>
 </main>

@@ -274,6 +274,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 .preview p{color:var(--mute);font-size:13px;text-align:center;margin:0}
 .steps{margin:14px 0 0;padding-left:22px;display:grid;gap:12px;color:#dcd8ea;line-height:1.45}
 .steps b{color:#fff;font-weight:500}
+.steps{color:#4a4560!important}.steps b{color:#1d1a2e!important}
 .sheet textarea{width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:#0c0c0e;color:var(--ink);font:17px/1.4 "PC Serif",Georgia,serif;padding:12px 14px;resize:vertical;color-scheme:dark}
 .occ button.on{background:#f4f1ff;color:#111}
 .linkbox{margin-top:14px;padding:12px 14px;border-radius:14px;background:#0c0c0e;border:1px solid rgba(255,255,255,.12);font:13px/1.4 "PC Mono",monospace;color:#cfcbe0;overflow-wrap:anywhere;max-height:84px;overflow:auto}
@@ -293,6 +294,15 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 .gsmall{text-align:center;margin-top:16px}
 .sprev{margin-top:14px;display:grid;place-items:center}
 .opt{color:var(--mute);font-weight:400}
+.sprev.edit #sendPrev{pointer-events:auto;cursor:grab;touch-action:none}
+.sprev.edit #sendPrev:active{cursor:grabbing}
+.sprev.edit #sendPrev .face.front{box-shadow:0 0 0 2px #1d1a2e,0 14px 30px -16px rgba(60,40,110,.6)!important}
+.face canvas.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.padj{margin-top:10px;text-align:center}
+.padj .cap{margin:0 0 8px}
+.zrow{display:flex;align-items:center;gap:10px;color:#6f6a85}
+.zrow input{flex:1;accent-color:#1d1a2e;min-height:36px}
+.zreset{min-height:36px;padding:0 12px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px rgba(40,30,80,.12);font-size:13px;color:var(--ink)}
 .photorow{display:flex;gap:8px}
 .pbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:16px;border:1.5px dashed rgba(40,30,80,.22);background:#f6f5f9;color:var(--ink);font-weight:500;font-size:15px}
 .pbtn.has{border-style:solid;background:#fff}
@@ -339,7 +349,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
       <label>Add a photo <span class="opt">(optional)</span></label>
       <div class="photorow"><button type="button" class="pbtn" id="gPhotoBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span id="gPhotoLbl">Put a photo on the card</span></button><button type="button" class="pbtn x" id="gPhotoX" hidden aria-label="Remove photo">Remove</button></div>
       <input type="file" id="gPhoto" accept="image/*" hidden>
-      <div class="sprev"><div class="pc" id="sendPrev"></div></div>
+      <div class="sprev" id="sprev"><div class="pc" id="sendPrev"></div></div>
+      <div class="padj" id="gAdj" hidden>
+        <p class="cap">drag the photo to place it · pinch or slide to zoom</p>
+        <div class="zrow"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M8 11h6M20 20l-4.5-4.5"/></svg>
+        <input type="range" id="gZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom the photo">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M8 11h6M11 8v6M20 20l-4.5-4.5"/></svg>
+        <button type="button" class="zreset" id="gZReset">Reset</button></div>
+      </div>
       <label for="gNote">Your note</label>
       <textarea id="gNote" maxlength="400" rows="4"></textarea>
       <label for="gFrom">From</label>
@@ -585,7 +602,7 @@ document.getElementById('lastTile').addEventListener('click',()=>{ if(lastId) op
 })();
 
 /* ================= DRAW (a random promise) ================= */
-function setCW(){ const cw=Math.min(window.innerWidth*.88, 390, window.innerHeight*.5*1.586); document.documentElement.style.setProperty('--cw',cw+'px'); }
+function setCW(){ const W=window.innerWidth, cw=Math.min(W*.88, W>=1100?520:W>=768?460:390, window.innerHeight*.5*1.586); document.documentElement.style.setProperty('--cw',cw+'px'); }
 setCW(); window.addEventListener('resize',()=>{ setCW(); if(screen==='browse') renderStack(); });
 function pickRandom(){ let id; do{ id=1+Math.floor(Math.random()*N); }while(N>1 && id===lastId); return id; }
 function drawRandom(fromEl){
@@ -951,33 +968,71 @@ const plainNote=n=>`Dear ${n||'friend'}, I was praying for you and this is the w
 const noteFor=(occ,n)=>{ const o=OCCASIONS.find(x=>x.l===occ); return o&&o.t?THEMES[o.t].note(n):plainNote(n); };
 const themeOf=occ=>{ const o=OCCASIONS.find(x=>x.l===occ); return o&&o.t||null; };
 let gOcc=OCCASIONS[0].l, noteEdited=false, gPhotoData=null, gPhotoURL=null;
-/* photos are resized on the phone (longest side 1280 px, JPEG) before upload, so they stay small and quick to open */
-async function shrinkPhoto(file){
+/* The chosen photo is kept on the phone; the person drags and zooms it inside the card frame,
+   and only the framed crop (1600 px wide, JPEG) is uploaded when the link is created. */
+let gSrc=null, adj={z:1,x:0,y:0}, prevCv=null;
+const CROP_W=1600, CROP_H=Math.round(1600/1.5858);
+async function loadPhoto(file){
   let src; try{ src=await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){ src=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=URL.createObjectURL(file); }); }
-  const w=src.width, h=src.height, k=Math.min(1,1280/Math.max(w,h)), cv=document.createElement('canvas');
+  const w=src.width||src.naturalWidth, h=src.height||src.naturalHeight, k=Math.min(1,2400/Math.max(w,h)), cv=document.createElement('canvas');
   cv.width=Math.round(w*k); cv.height=Math.round(h*k); cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);
-  let q=.84, url=cv.toDataURL('image/jpeg',q); while(url.length>2.6e6 && q>.5){ q-=.1; url=cv.toDataURL('image/jpeg',q); }
-  return url;
+  return cv;
 }
-function setPhoto(url){
-  gPhotoData=url; gPhotoURL=url;
-  document.getElementById('gPhotoX').hidden=!url; document.getElementById('gPhotoBtn').classList.toggle('has',!!url);
-  document.getElementById('gPhotoLbl').textContent=url?'Change photo':'Put a photo on the card';
-  if(cur) sendPrev.innerHTML=cardHTML(cur,null,url);
+function frame(W,H){ // where the photo sits inside a W×H card; keeps the card fully covered
+  const s=Math.max(W/gSrc.width,H/gSrc.height)*adj.z, dw=gSrc.width*s, dh=gSrc.height*s;
+  let left=(W-dw)/2+adj.x*W, top=(H-dh)/2+adj.y*H;
+  left=Math.min(0,Math.max(W-dw,left)); top=Math.min(0,Math.max(H-dh,top));
+  adj.x=(left-(W-dw)/2)/W; adj.y=(top-(H-dh)/2)/H;
+  return {left,top,dw,dh};
+}
+function paintPhoto(cv){ const c=cv.getContext('2d'), f=frame(cv.width,cv.height); c.clearRect(0,0,cv.width,cv.height); c.drawImage(gSrc,f.left,f.top,f.dw,f.dh); }
+function cropData(){ const cv=document.createElement('canvas'); cv.width=CROP_W; cv.height=CROP_H; paintPhoto(cv); let q=.86, u=cv.toDataURL('image/jpeg',q); while(u.length>2.6e6&&q>.5){ q-=.1; u=cv.toDataURL('image/jpeg',q); } return u; }
+function renderPrev(){
+  if(!cur) return;
+  sendPrev.innerHTML=cardHTML(cur,null,gSrc?'data:,':null); prevCv=null;
+  if(gSrc){ const img=sendPrev.querySelector('.front img.bg'); prevCv=document.createElement('canvas'); prevCv.className='bg'; prevCv.width=1000; prevCv.height=Math.round(1000/1.5858); img.replaceWith(prevCv); paintPhoto(prevCv); }
+}
+let rafP=0; const repaint=()=>{ if(!rafP) rafP=requestAnimationFrame(()=>{ rafP=0; if(prevCv) paintPhoto(prevCv); document.getElementById('gZoom').value=adj.z; }); };
+function setPhoto(src){
+  gSrc=src; adj={z:1,x:0,y:0}; gPhotoData=null; gPhotoURL=null;
+  document.getElementById('gPhotoX').hidden=!src; document.getElementById('gPhotoBtn').classList.toggle('has',!!src);
+  document.getElementById('gPhotoLbl').textContent=src?'Change photo':'Put a photo on the card';
+  document.getElementById('gAdj').hidden=!src; document.getElementById('sprev').classList.toggle('edit',!!src);
+  document.getElementById('gZoom').value=1;
+  renderPrev();
+}
+function initPhotoUI(){ // drag to move, pinch / wheel / slider to zoom
+  const pts=new Map(); let start=null;
+  const box=()=>sendPrev.getBoundingClientRect();
+  sendPrev.addEventListener('pointerdown',e=>{ if(!gSrc) return; sendPrev.setPointerCapture(e.pointerId); pts.set(e.pointerId,{x:e.clientX,y:e.clientY}); begin(); });
+  function begin(){ const p=[...pts.values()]; start={z:adj.z,x:adj.x,y:adj.y,p0:p[0],d:p.length>1?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0}; }
+  sendPrev.addEventListener('pointermove',e=>{
+    if(!gSrc||!pts.has(e.pointerId)) return; pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const p=[...pts.values()], r=box();
+    if(p.length>1 && start.d){ adj.z=Math.min(4,Math.max(1,start.z*Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)/start.d)); }
+    else { adj.x=start.x+(p[0].x-start.p0.x)/r.width; adj.y=start.y+(p[0].y-start.p0.y)/r.height; }
+    repaint();
+  });
+  const up=e=>{ pts.delete(e.pointerId); if(pts.size) begin(); };
+  sendPrev.addEventListener('pointerup',up); sendPrev.addEventListener('pointercancel',up);
+  sendPrev.addEventListener('wheel',e=>{ if(!gSrc) return; e.preventDefault(); adj.z=Math.min(4,Math.max(1,adj.z*Math.exp(-e.deltaY*.0015))); repaint(); },{passive:false});
+  document.getElementById('gZoom').addEventListener('input',e=>{ adj.z=+e.target.value; repaint(); });
+  document.getElementById('gZReset').addEventListener('click',()=>{ adj={z:1,x:0,y:0}; repaint(); });
 }
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 const occBox=document.getElementById('gOcc'), sendPrev=document.getElementById('sendPrev');
+initPhotoUI();
 occBox.innerHTML=OCCASIONS.map(o=>`<button type="button">${o.t?'✦ ':''}${esc(o.l)}</button>`).join('');
 const gTo=document.getElementById('gTo'), gNote=document.getElementById('gNote'), gFrom=document.getElementById('gFrom');
-function setOcc(i){ gOcc=OCCASIONS[i].l; [...occBox.children].forEach((x,k)=>x.classList.toggle('on',k===i)); if(!noteEdited) gNote.value=noteFor(gOcc,gTo.value.trim()); if(cur) sendPrev.innerHTML=cardHTML(cur,null,gPhotoURL); }
+function setOcc(i){ gOcc=OCCASIONS[i].l; [...occBox.children].forEach((x,k)=>x.classList.toggle('on',k===i)); if(!noteEdited) gNote.value=noteFor(gOcc,gTo.value.trim()); renderPrev(); }
 document.getElementById('gPhotoBtn').addEventListener('click',()=>document.getElementById('gPhoto').click());
 document.getElementById('gPhotoX').addEventListener('click',()=>setPhoto(null));
 document.getElementById('gPhoto').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
   if(!/^image\//.test(f.type)){ toast('Please choose a photo'); return; }
   document.getElementById('gPhotoLbl').textContent='Adding photo…';
-  try{ setPhoto(await shrinkPhoto(f)); }catch(err){ setPhoto(null); toast('That photo couldn’t be opened. Try another one'); }
+  try{ setPhoto(await loadPhoto(f)); }catch(err){ setPhoto(null); toast('That photo couldn’t be opened. Try another one'); }
 });
 occBox.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; setOcc([...occBox.children].indexOf(b)); });
 gTo.addEventListener('input',()=>{ if(!noteEdited) gNote.value=noteFor(gOcc,gTo.value.trim()); });
@@ -986,7 +1041,7 @@ function openSend(){
   document.getElementById('sendWhich').textContent=`${cur.title.toLowerCase()} · ${cur.pr}`;
   document.getElementById('sendEdit').hidden=false; document.getElementById('sendDone').hidden=true;
   gTo.value=''; noteEdited=false; gFrom.value=store.get('myname','');
-  gPhotoData=gPhotoURL=null; setPhoto(null);
+  setPhoto(null);
   setOcc(0);
   openSheet('sendSheet'); setTimeout(()=>gTo.focus({preventScroll:true}),300);
 }
@@ -997,6 +1052,7 @@ document.getElementById('sendForm').addEventListener('submit',async e=>{
   if(!to||!from||mk.disabled) return;
   store.set('myname',from);
   const d={v:1,i:cur.id,t:to,f:from,o:gOcc,k:themeOf(gOcc)||undefined,n:note};
+  gPhotoData=gSrc?cropData():null;
   mk.disabled=true; mk.textContent=gPhotoData?'Uploading photo…':'Creating link…';
   let short=null;
   try{
@@ -1203,6 +1259,49 @@ body{background:radial-gradient(70% 40% at 0% 0%,rgba(255,170,200,.28),transpare
 .sp{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:twinkle var(--t) ease-in-out var(--d) infinite}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.gift .gfx{display:none}}
+/* ---------- iPad and desktop ---------- */
+@media (hover:hover){ .tile,.btn,.act,.shuf,.mbtn{transition:transform .2s ease,box-shadow .2s ease} .tile:hover{transform:translateY(-2px)} .act:hover,.shuf:hover{transform:translateY(-1px)} }
+@media (min-width:768px){
+  .app{max-width:880px;padding-left:28px;padding-right:28px}
+  .brand .poster{font-size:96px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .t-draw{grid-column:1/3;grid-row:1/3;height:auto;min-height:420px}
+  .t-draw .poster{font-size:76px}
+  .t-send{grid-column:3/5}
+  .t-mine{grid-column:3}.t-date{grid-column:4}
+  .t-last{grid-column:1/3}.t-morning{grid-column:3/5}
+  .grid:has(.t-morning[hidden]) .t-last{grid-column:1/-1}
+  .pull{grid-column:1/-1}
+  .mine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #stage{margin:0;max-height:820px}
+  .sheet-bg{align-items:center;padding:24px}
+  .sheet{border-radius:30px;max-width:540px;max-height:88dvh}
+  .gwrap{max-width:560px}
+  #fcard{--cw:min(86vw,600px,calc((100dvh - 270px)*1.586))}
+  .actions,.ftop,.fnote{max-width:600px}
+}
+@media (min-width:1100px){
+  .app{max-width:1180px;padding-left:40px;padding-right:40px}
+  .brand{grid-template-columns:auto 1fr;align-items:end;column-gap:28px}
+  .brand .poster{font-size:120px}
+  .brand .cap{padding-bottom:14px}
+  .t-draw{min-height:470px}.t-draw .poster{font-size:88px}
+  .t-send .poster{font-size:56px}
+  .mine-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #s-browse,#s-mine{max-width:980px;margin:0 auto}
+  .gift{justify-content:center}
+  .gwrap{max-width:1120px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:56px;align-items:start}
+  .gwrap>.occpill{grid-column:1;grid-row:1;justify-self:start}
+  .gwrap>h2{grid-column:1;grid-row:2}
+  .gwrap>.gnote{grid-column:1;grid-row:3}
+  .gwrap>.gbtns{grid-column:1;grid-row:4}
+  .gwrap>.gsmall{grid-column:1;grid-row:5;text-align:left}
+  .gwrap>.fstage{grid-column:2;grid-row:1/5;align-self:center}
+  .gwrap>.hint{grid-column:2;grid-row:5}
+  #gcard{--cw:min(48vw,600px)}
+  .gift h2,.gift.themed h2{font-size:72px}
+}
+
 .gift .occpill{background:#fff;color:#1d1a2e;box-shadow:0 0 0 1px rgba(40,30,80,.08)}
 .gift.dark .occpill{background:rgba(255,255,255,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 </style>
