@@ -292,6 +292,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 #gcard:focus{outline:none}
 .gsmall{text-align:center;margin-top:16px}
 .sprev{margin-top:14px;display:grid;place-items:center}
+.opt{color:var(--mute);font-weight:400}
+.photorow{display:flex;gap:8px}
+.pbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:16px;border:1.5px dashed rgba(40,30,80,.22);background:#f6f5f9;color:var(--ink);font-weight:500;font-size:15px}
+.pbtn.has{border-style:solid;background:#fff}
+.pbtn.x{flex:none;padding:0 16px;border-style:solid;color:#c0284a}
+.linkbox{word-break:break-all;background:#f3f2f6!important;color:#1d1a2e!important;border:1px solid rgba(40,30,80,.1)!important;font:500 15px/1.4 "PC Mono",monospace!important}
 #sendPrev{--cw:min(100%,380px);pointer-events:none}
 .face .tbg{position:absolute;inset:0}
 .face svg.deco{position:absolute;inset:0;width:100%;height:100%}
@@ -330,12 +336,15 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
       <input id="gTo" maxlength="40" placeholder="e.g. John" required>
       <label>What’s the occasion?</label>
       <div class="sugg occ" id="gOcc"></div>
+      <label>Add a photo <span class="opt">(optional)</span></label>
+      <div class="photorow"><button type="button" class="pbtn" id="gPhotoBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span id="gPhotoLbl">Put a photo on the card</span></button><button type="button" class="pbtn x" id="gPhotoX" hidden aria-label="Remove photo">Remove</button></div>
+      <input type="file" id="gPhoto" accept="image/*" hidden>
       <div class="sprev"><div class="pc" id="sendPrev"></div></div>
       <label for="gNote">Your note</label>
       <textarea id="gNote" maxlength="400" rows="4"></textarea>
       <label for="gFrom">From</label>
       <input id="gFrom" maxlength="40" placeholder="Your name" required>
-      <div class="row2"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn main">Create link</button></div>
+      <div class="row2"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn main" id="gMake">Create link</button></div>
     </div>
     <div id="sendDone" hidden>
       <h3 class="poster">ready <i>to</i> (send)</h3>
@@ -406,6 +415,7 @@ const N = CARDS.length;
 
 /* ================= CATEGORY GRADIENTS =================
    One soft gradient field per category (grad/NAME-l.webp for cards, -p for tall share images). */
+const PUSH_API='https://mncxfwbucxhalwjklzgl.supabase.co/functions/v1/promisecard-push';
 const pad3 = n => String(n).padStart(3,'0');
 const GRADS=[
   {g:'pill',a:'#8f98f0'},{g:'dusk',a:'#a690f5'},{g:'sunrise',a:'#ff9fb4'},{g:'ember',a:'#ffa070'},{g:'orchid',a:'#c79cf5'},
@@ -460,11 +470,12 @@ function titleFor(c){ if(!titleCache.has(c.id)){ const L=layoutTitle(c.title,c.t
 function titleHTML(L){ return L.map(l=>`<div style="padding-left:${(l.ind*40).toFixed(1)}cqw">${l.words.map(w=>w.it?`<i>${esc(w.t)}</i>`:esc(w.t)).join(' ')}</div>`).join(''); }
 const vSize = n => n>280?2.75: n>220?3.0: n>160?3.3: n>100?3.7: 4.2;
 const rSize = n => n>280?2.9: n>220?3.2: n>160?3.6: n>100?4.2: n>60?5: 5.8;
-function cardHTML(c,tk){
+function cardHTML(c,tk,ph){
   const L=look(c.cat), src=gradSrc(c.cat), {L:tl,s}=titleFor(c);
+  const ink=ph?'#fff':L.ink, fsrc=ph?esc(ph):src, fshade=ph?'linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,0) 46%),linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,0) 62%)':L.shade;
   return `<div class="inner">
-    <div class="face front" style="--g:${CATCOL[c.cat]};--hl:${L.ink};--body:${L.ink}">
-      <img class="bg" src="${src}" alt="" draggable="false"><div class="shade" style="background:${L.shade}"></div>
+    <div class="face front${ph?' photo':''}" style="--g:${CATCOL[c.cat]};--hl:${ink};--body:${ink}">
+      <img class="bg" src="${fsrc}" alt="" draggable="false"><div class="shade" style="background:${fshade}"></div>
       <div class="grain"></div>
       <div class="fx">
         <div class="hl" style="font-size:${s.toFixed(2)}cqw">${titleHTML(tl)}</div>
@@ -665,7 +676,7 @@ const ICONS={
 function openFocus(id,opt={}){
   const already=focus.classList.contains('on');
   cur=byId(id); curSaved=opt.saved||null; curFrom=opt.from;
-  fcard.className='pc'; fcard.innerHTML=cardHTML(cur,curSaved&&curSaved.theme);
+  fcard.className='pc'; fcard.innerHTML=cardHTML(cur,null,curSaved&&curSaved.photo);
   document.getElementById('fCat').textContent=CATS[cur.cat].toLowerCase();
   const note=document.getElementById('fNote');
   if(curSaved){ const d=parseISO(curSaved.date); note.innerHTML=`<b>For:</b> ${esc(curSaved.note)} · ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`+(curSaved.msg?`<span style="display:block;margin-top:6px;font:italic 16px/1.4 'PC Serif',serif;color:#cfcbe0">“${esc(curSaved.msg)}”</span>`:''); note.style.display='block'; } else note.style.display='none';
@@ -733,8 +744,8 @@ function renderMine(){
   g.style.display='grid';
   const list=[...saved].sort((a,b)=>b.date.localeCompare(a.date));
   g.innerHTML=list.map(x=>{ const c=byId(x.id), d=parseISO(x.date);
-    const L=false?{ink:'#fff',shade:'linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 60%)'}:look(c.cat);
-    const bg=false?`<span class="bgi" style="background:${THEMES[x.theme].bg}"></span>${decoSVG(x.theme).replace('class="deco"','class="deco bgi"')}`:`<img class="bgi" src="${gradSrc(c.cat)}" alt="">`;
+    const L=x.photo?{ink:'#fff',shade:'linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,.05) 70%)'}:look(c.cat);
+    const bg=`<img class="bgi" src="${x.photo?esc(x.photo):gradSrc(c.cat)}" alt="">`;
     return `<button class="tile saved" data-key="${esc(x.key)}" style="color:${L.ink}">${bg}<span class="bgx" style="background:${L.shade}"></span><span class="in"><span class="big-num">${d.getDate()}</span><span class="mo">${MON[d.getMonth()]} ${d.getFullYear()}</span><span class="note">${esc(x.note)}</span><span class="ttl">${esc(c.title.toLowerCase())}</span></span></button>`; }).join('');
 }
 document.getElementById('mineGrid').addEventListener('click',e=>{ const t=e.target.closest('.saved'); if(!t) return; const x=saved.find(s=>s.key===t.dataset.key); if(x) openFocus(x.id,{from:'mine',saved:x,rect:t.getBoundingClientRect()}); });
@@ -939,13 +950,35 @@ function particlesHTML(key){
 const plainNote=n=>`Dear ${n||'friend'}, I was praying for you and this is the word I got for you. Do have a look at it.`;
 const noteFor=(occ,n)=>{ const o=OCCASIONS.find(x=>x.l===occ); return o&&o.t?THEMES[o.t].note(n):plainNote(n); };
 const themeOf=occ=>{ const o=OCCASIONS.find(x=>x.l===occ); return o&&o.t||null; };
-let gOcc=OCCASIONS[0].l, noteEdited=false;
+let gOcc=OCCASIONS[0].l, noteEdited=false, gPhotoData=null, gPhotoURL=null;
+/* photos are resized on the phone (longest side 1280 px, JPEG) before upload, so they stay small and quick to open */
+async function shrinkPhoto(file){
+  let src; try{ src=await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){ src=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=URL.createObjectURL(file); }); }
+  const w=src.width, h=src.height, k=Math.min(1,1280/Math.max(w,h)), cv=document.createElement('canvas');
+  cv.width=Math.round(w*k); cv.height=Math.round(h*k); cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);
+  let q=.84, url=cv.toDataURL('image/jpeg',q); while(url.length>2.6e6 && q>.5){ q-=.1; url=cv.toDataURL('image/jpeg',q); }
+  return url;
+}
+function setPhoto(url){
+  gPhotoData=url; gPhotoURL=url;
+  document.getElementById('gPhotoX').hidden=!url; document.getElementById('gPhotoBtn').classList.toggle('has',!!url);
+  document.getElementById('gPhotoLbl').textContent=url?'Change photo':'Put a photo on the card';
+  if(cur) sendPrev.innerHTML=cardHTML(cur,null,url);
+}
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 const occBox=document.getElementById('gOcc'), sendPrev=document.getElementById('sendPrev');
 occBox.innerHTML=OCCASIONS.map(o=>`<button type="button">${o.t?'✦ ':''}${esc(o.l)}</button>`).join('');
 const gTo=document.getElementById('gTo'), gNote=document.getElementById('gNote'), gFrom=document.getElementById('gFrom');
-function setOcc(i){ gOcc=OCCASIONS[i].l; [...occBox.children].forEach((x,k)=>x.classList.toggle('on',k===i)); if(!noteEdited) gNote.value=noteFor(gOcc,gTo.value.trim()); if(cur) sendPrev.innerHTML=cardHTML(cur,themeOf(gOcc)); }
+function setOcc(i){ gOcc=OCCASIONS[i].l; [...occBox.children].forEach((x,k)=>x.classList.toggle('on',k===i)); if(!noteEdited) gNote.value=noteFor(gOcc,gTo.value.trim()); if(cur) sendPrev.innerHTML=cardHTML(cur,null,gPhotoURL); }
+document.getElementById('gPhotoBtn').addEventListener('click',()=>document.getElementById('gPhoto').click());
+document.getElementById('gPhotoX').addEventListener('click',()=>setPhoto(null));
+document.getElementById('gPhoto').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+  if(!/^image\//.test(f.type)){ toast('Please choose a photo'); return; }
+  document.getElementById('gPhotoLbl').textContent='Adding photo…';
+  try{ setPhoto(await shrinkPhoto(f)); }catch(err){ setPhoto(null); toast('That photo couldn’t be opened. Try another one'); }
+});
 occBox.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; setOcc([...occBox.children].indexOf(b)); });
 gTo.addEventListener('input',()=>{ if(!noteEdited) gNote.value=noteFor(gOcc,gTo.value.trim()); });
 gNote.addEventListener('input',()=>{ noteEdited=true; });
@@ -953,19 +986,27 @@ function openSend(){
   document.getElementById('sendWhich').textContent=`${cur.title.toLowerCase()} · ${cur.pr}`;
   document.getElementById('sendEdit').hidden=false; document.getElementById('sendDone').hidden=true;
   gTo.value=''; noteEdited=false; gFrom.value=store.get('myname','');
+  gPhotoData=gPhotoURL=null; setPhoto(null);
   setOcc(0);
   openSheet('sendSheet'); setTimeout(()=>gTo.focus({preventScroll:true}),300);
 }
 let gUrl='', gText='';
-document.getElementById('sendForm').addEventListener('submit',e=>{
+document.getElementById('sendForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const to=gTo.value.trim(), from=gFrom.value.trim(), note=gNote.value.trim();
-  if(!to||!from) return;
+  const to=gTo.value.trim(), from=gFrom.value.trim(), note=gNote.value.trim(), mk=document.getElementById('gMake');
+  if(!to||!from||mk.disabled) return;
   store.set('myname',from);
-  const code=b64e(JSON.stringify({v:1,i:cur.id,t:to,f:from,o:gOcc,k:themeOf(gOcc)||undefined,n:note}));
-  gUrl=`${location.origin}${location.pathname}?g=${code}`;
+  const d={v:1,i:cur.id,t:to,f:from,o:gOcc,k:themeOf(gOcc)||undefined,n:note};
+  mk.disabled=true; mk.textContent=gPhotoData?'Uploading photo…':'Creating link…';
+  let short=null;
+  try{
+    const r=await fetch(PUSH_API+'/gift',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({d,photo:gPhotoData?gPhotoData.split(',')[1]:undefined})});
+    const j=await r.json(); if(r.ok&&j.code) short=j.code; else if(gPhotoData) throw new Error(j.error);
+  }catch(err){ if(gPhotoData){ mk.disabled=false; mk.textContent='Create link'; toast(err&&err.message||'The photo didn’t upload. Check your connection and try again'); return; } }
+  mk.disabled=false; mk.textContent='Create link';
+  gUrl= short ? `${location.origin}/?p=${short}` : `${location.origin}${location.pathname}?g=${b64e(JSON.stringify(d))}`;
   gText=`${to}, ${from} sent you a promise card: ${gOcc.toLowerCase()}.`;
-  document.getElementById('gLink').textContent=gUrl;
+  document.getElementById('gLink').textContent=gUrl.replace(/^https:\/\//,'');
   document.getElementById('gWa').href='https://wa.me/?text='+encodeURIComponent(`${gText}\n${gUrl}`);
   document.getElementById('sendEdit').hidden=true; document.getElementById('sendDone').hidden=false;
   document.getElementById('sendSheet').querySelector('.sheet').scrollTop=0;
@@ -999,7 +1040,7 @@ function showGift(g){
   el.className=el.className.replace(/\s?(g-\w+|dark)/g,'');
   if(T){ el.classList.add('g-'+g.theme); if(g.theme==='christmas'||g.theme==='newyear') el.classList.add('dark'); }
   document.getElementById('giftFx').innerHTML=T?particlesHTML(g.theme):'';
-  gc.className='pc'; gc.innerHTML=cardHTML(c);
+  gc.className='pc'; gc.innerHTML=cardHTML(c,null,g.photo);
   el.classList.add('on'); document.body.style.overflow='hidden';
 }
 document.getElementById('gcard').addEventListener('click',()=>{ const gc=document.getElementById('gcard'); gc.classList.toggle('flip'); document.getElementById('gHint').textContent=gc.classList.contains('flip')?'tap to see the promise again':'tap the card to see the response'; });
@@ -1008,15 +1049,26 @@ document.getElementById('giftOpen').addEventListener('click',()=>navBack('gift',
 document.getElementById('giftSave').addEventListener('click',()=>{
   if(!gift) return;
   const note=`${gift.occ}${gift.from?` · from ${gift.from}`:''}`;
-  saved.unshift({key:Date.now()+'-'+gift.id,id:gift.id,note,date:todayISO(),from:gift.from,msg:gift.note,theme:gift.theme||undefined}); store.set('saved',saved);
+  saved.unshift({key:Date.now()+'-'+gift.id,id:gift.id,note,date:todayISO(),from:gift.from,msg:gift.note,theme:gift.theme||undefined,photo:gift.photo||undefined}); store.set('saved',saved);
   toast('Saved to my cards'); navBack('gift',closeGift); setTimeout(()=>go('mine'),80);
 });
 { const g=readGift(); if(g){ try{ history.replaceState({lvl:0},'',location.pathname); }catch(e){} pushNav('gift',location.pathname+'?g='+g.code); showGift(g); } }
+{ const p=new URLSearchParams(location.search).get('p');
+  if(p && /^[A-Za-z0-9]{5,12}$/.test(p)){
+    document.getElementById('app').style.visibility='hidden';
+    fetch(PUSH_API+'/gift/'+p).then(r=>r.ok?r.json():Promise.reject()).then(({d,photo})=>{
+      const occ=String(d.o||'A promise for you').slice(0,40), id=+d.i; if(!(id>=1&&id<=N)) throw 0;
+      const k=THEMES[d.k]?d.k:themeOf(occ);
+      try{ history.replaceState({lvl:0},'','/'); }catch(e){}
+      pushNav('gift','/?p='+p);
+      showGift({id,to:String(d.t||''),from:String(d.f||''),occ,note:String(d.n||''),theme:k||null,photo:photo||null,code:p});
+    }).catch(()=>{ try{ history.replaceState({lvl:0},'','/'); }catch(e){} toast('This promise link couldn’t be opened'); })
+      .finally(()=>{ document.getElementById('app').style.visibility=''; });
+  } }
 
 /* ================= MORNING PROMISE (push notifications) =================
    The phone subscribes with the browser's push service; the promisecard push function
    sends "check your promise for the day" at 8 a.m. in the person's own time zone. */
-const PUSH_API='https://mncxfwbucxhalwjklzgl.supabase.co/functions/v1/promisecard-push';
 const dayCard=()=>{ const d=new Date(), n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); return (n*37)%N+1; };
 (()=>{
   const tile=document.getElementById('morningTile'), btn=document.getElementById('morningBtn'), cap=document.getElementById('morningCap');
