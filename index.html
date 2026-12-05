@@ -446,6 +446,13 @@ const N = CARDS.length;
 /* ================= CATEGORY GRADIENTS =================
    One soft gradient field per category (grad/NAME-l.webp for cards, -p for tall share images). */
 const PUSH_API='https://mncxfwbucxhalwjklzgl.supabase.co/functions/v1/promisecard-push';
+/* anonymous visit count for the admin page: a random id kept on this device, no personal data */
+try{ if(/vercel\.app$|promisecard\.co$/.test(location.hostname) && !PUSH_API.startsWith('/*')){
+  let vid=localStorage.getItem('promisecard.vid');
+  if(!vid){ const a=new Uint8Array(12); crypto.getRandomValues(a); vid=[...a].map(x=>'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%56]).join(''); localStorage.setItem('promisecard.vid',vid); }
+  const q=new URLSearchParams(location.search), kind=q.get('p')||q.get('g')?'gift':q.get('daily')?'daily':'app';
+  fetch(PUSH_API+'/hit',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({vid,kind}),keepalive:true}).catch(()=>{});
+} }catch(e){}
 const pad3 = n => String(n).padStart(3,'0');
 const GRADS=[
   {g:'pill',a:'#8f98f0'},{g:'dusk',a:'#a690f5'},{g:'sunrise',a:'#ff9fb4'},{g:'ember',a:'#ffa070'},{g:'orchid',a:'#c79cf5'},
