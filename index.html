@@ -2,6 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+  if (location.hostname === 'www.promisecard.co' || location.hostname === 'promisecard.co') {
+    const measurementId = 'G-KWWZKB4T01';
+    window.dataLayer = window.dataLayer || [];
+    const gtag = function () { window.dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', measurementId, {
+      // Gift links can contain personal messages in their query parameters.
+      page_location: location.origin + location.pathname,
+      page_referrer: document.referrer ? new URL(document.referrer).origin : '',
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    });
+
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.referrerPolicy = 'no-referrer';
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+    document.head.append(tag);
+  }
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3f2f6">
 <meta name="apple-mobile-web-app-capable" content="yes">
