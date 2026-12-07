@@ -1207,7 +1207,10 @@ function studyHTML(c,s,B){
   const author=s.a||B.author;
   const secs=[['setting','the <i>(setting)</i>','01'],['author','who <i>wrote</i> (it)','02'],['why','why <i>it was</i> (written)','03'],['today','for <i>(today)</i>','04'],['reflect','take <i>a</i> (moment)','05'],['read','read <i>it</i> (all)','06']];
   stNav.innerHTML=secs.map(([k,h])=>`<button data-to="st-${k}">${h.replace(/<[^>]+>/g,'').replace(/[()]/g,'')}</button>`).join('');
-  return `<div class="shero"><img class="bgx" src="${gradSrc(c.cat,true)}" alt=""><span class="ref">${esc(c.pr)} · ${esc(CATS[c.cat])}</span>
+  return `<div class="nudge"><div class="nt">You know what’s better than reading one verse? <i>Exploring the whole book.</i></div>
+    <p>This study is a starting point, not a replacement for the Bible. Open it and read ${esc(s.y.chap)} for yourself: the verses before and after this promise make it even richer.</p>
+    <a href="${s.y.chapter}" target="_blank" rel="noopener">${BOOKSVG}<span>Read ${esc(s.y.chap)} in YouVersion</span>↗</a></div>
+  <div class="shero"><img class="bgx" src="${gradSrc(c.cat,true)}" alt=""><span class="ref">${esc(c.pr)} · ${esc(CATS[c.cat])}</span>
     <h1>${titleHTML(tl)}</h1><blockquote>${esc(c.p)}</blockquote></div>
   <section class="sec" id="st-setting"><div class="kick"><b>01</b>context</div><h2>${secs[0][1]}</h2>
     <p>${esc(s.c)}</p>
@@ -1219,13 +1222,14 @@ function studyHTML(c,s,B){
   <section class="sec" id="st-today"><div class="kick"><b>04</b>application</div><h2>${secs[3][1]}</h2><p>${esc(s.t)}</p>
     <ul class="live">${s.l.map((x,i)=>`<li data-i="${i}" class="${me['l'+i]?'done':''}" role="checkbox" aria-checked="${!!me['l'+i]}" tabindex="0"><i>✓</i><span>${esc(x)}</span></li>`).join('')}</ul></section>
   <section class="sec" id="st-reflect"><div class="kick"><b>05</b>reflection</div><h2>${secs[4][1]}</h2>
-    <div class="qs">${s.q.map((x,i)=>`<div><label for="sq${i}"><b>${i+1}.</b>${esc(x)}</label><textarea id="sq${i}" data-i="${i}" placeholder="Write your thoughts… (kept on this phone only)">${esc(me['q'+i]||'')}</textarea><div class="qsaved" id="sqs${i}"></div></div>`).join('')}</div></section>
+    <p>Read the passage again, then sit with these questions for a moment. There's no need to answer straight away.</p>
+    <ol class="ponder">${s.q.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>
   <section class="sec" id="st-read"><div class="kick"><b>06</b>youversion bible app</div><h2>${secs[5][1]}</h2>
     <p>Read the verse in YouVersion, or the whole chapter to see what comes before and after it.</p>
     <div class="yv"><a class="main" href="${s.y.chapter}" target="_blank" rel="noopener">${BOOKSVG}<span>Read all of ${esc(s.y.chap)}</span>↗</a>
     <a class="alt" href="${s.y.verse}" target="_blank" rel="noopener"><span>Open ${esc(c.pr)} in YouVersion</span>↗</a>
     <a class="alt" href="${s.ry}" target="_blank" rel="noopener"><span>Your response: ${esc(c.rr)}</span>↗</a></div></section>
-  <p class="sfoot">Scripture: World English Bible (public domain). Study notes by promisecard.co, written as an introduction. Where authorship is debated, the traditional view is given along with other views.</p>`;
+  <p class="sfoot">These notes are a companion to the Bible, never a replacement: the best study is reading God’s word itself. Scripture: World English Bible (public domain). Study notes by promisecard.co, written as an introduction. Where authorship is debated, the traditional view is given along with other views.</p>`;
 }
 const BOOKSVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>';
 async function openStudy(id){
@@ -1354,11 +1358,14 @@ body{background:radial-gradient(70% 40% at 0% 0%,rgba(255,170,200,.28),transpare
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.gift .gfx{display:none}}
 /* ---------- explore the scripture ---------- */
-.explore{display:flex;align-items:center;gap:10px;width:100%;max-width:440px;min-height:52px;margin:6px auto 10px;padding:0 18px;border-radius:26px;background:#fff;color:#1d1a2e;font-size:15px;font-weight:500;box-shadow:0 0 0 1px rgba(40,30,80,.08),0 10px 24px -16px rgba(60,40,110,.45)}
+.explore{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;max-width:440px;min-height:56px;margin:6px auto 12px;padding:0 20px;border-radius:28px;background:linear-gradient(120deg,#1d1a2e 0%,#3b2f7a 55%,#7f6cf0 100%);color:#fff;font-size:16px;font-weight:500;box-shadow:0 14px 30px -14px rgba(91,71,214,.75),inset 0 1px 0 rgba(255,255,255,.18)}
+.explore::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:shine 3.6s ease-in-out 1s infinite}
+@keyframes shine{0%,70%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.explore::after{display:none}}
 .explore span{flex:1;text-align:left}
-.explore i{font-style:normal;font-size:18px;color:#6f6a85}
-.gift.dark .explore{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
-.gift.dark .explore i{color:#fff}
+.explore i{font-style:normal;font-size:18px;color:#fff;opacity:.9}
+.gift.dark .explore{background:#fff;color:#1d1a2e;box-shadow:0 14px 30px -14px rgba(0,0,0,.5)}
+.gift.dark .explore i{color:#1d1a2e}
 .study{position:fixed;inset:0;z-index:60;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:none;background:radial-gradient(70% 30% at 0% 0%,rgba(255,170,200,.3),transparent 70%),radial-gradient(70% 30% at 100% 6%,rgba(150,205,255,.3),transparent 70%),#f3f2f6;color:#1d1a2e}
 .study.on{display:block}
 .stop{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(10px,env(safe-area-inset-top)) 16px 8px;background:#f3f2f6}
@@ -1368,6 +1375,12 @@ body{background:radial-gradient(70% 40% at 0% 0%,rgba(255,170,200,.28),transpare
 .snav button{flex:none;min-height:36px;padding:0 14px;border-radius:18px;background:#fff;color:#4a4560;font-size:13px;box-shadow:0 0 0 1px rgba(40,30,80,.08)}
 .snav button.on{background:#1d1a2e;color:#fff}
 .swrap{max-width:720px;margin:0 auto;padding:4px 16px max(40px,env(safe-area-inset-bottom))}
+.nudge{margin-bottom:12px;padding:18px 18px 16px;border-radius:24px;background:#1d1a2e;color:#fff;box-shadow:0 16px 30px -20px rgba(29,26,46,.8)}
+.nudge .nt{font-size:21px;line-height:1.2;letter-spacing:-.02em}
+.nudge .nt i{font-style:italic;color:#d4c8ff}
+.nudge p{margin:8px 0 14px;font-size:14px;line-height:1.5;color:rgba(255,255,255,.75)}
+.nudge a{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:24px;background:#fff;color:#1d1a2e;text-decoration:none;font-weight:500;font-size:15px}
+.nudge a span{flex:1}
 .shero{position:relative;overflow:hidden;border-radius:30px;padding:24px 22px 22px;color:#1d1a2e;box-shadow:0 20px 40px -28px rgba(60,40,110,.6)}
 .shero img.bgx{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .shero>*{position:relative;z-index:1}
@@ -1391,6 +1404,9 @@ body{background:radial-gradient(70% 40% at 0% 0%,rgba(255,170,200,.28),transpare
 .live li i{flex:none;width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 2px #bdb8cc;margin-top:1px;display:grid;place-items:center;font-style:normal;color:#fff;font-size:14px}
 .live li.done i{background:#1d1a2e;box-shadow:none}
 .live li.done span{text-decoration:line-through;color:#7a7590}
+.ponder{list-style:none;counter-reset:q;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.ponder li{counter-increment:q;position:relative;padding:18px 18px 18px 58px;border-radius:18px;background:linear-gradient(135deg,#f6f2ff,#fdf1f6);font:italic 400 19px/1.4 "PC Serif",Georgia,serif;color:#2a2640}
+.ponder li::before{content:counter(q);position:absolute;left:16px;top:16px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#7f6cf0;font:500 14px/1 "PC Sans",sans-serif;font-style:normal;box-shadow:0 0 0 1px rgba(127,108,240,.25)}
 .qs{display:grid;gap:12px;margin-top:14px}
 .qs label{display:block;font-size:16px;line-height:1.4;margin-bottom:8px}
 .qs label b{font-weight:500;color:#7f6cf0;margin-right:6px}
