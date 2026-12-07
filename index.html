@@ -123,6 +123,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 .t-morning .poster{font-size:24px}
 .mbtn{flex:none;min-height:40px;padding:0 16px;border-radius:20px;background:#1d1a2e;color:#fff;font-size:14px;font-weight:500}
 .mbtn.on{background:#fff;color:#1d1a2e;box-shadow:0 0 0 1px rgba(40,30,80,.12)}
+.t-bible{grid-column:1/-1;padding:22px 20px 20px;color:#fff;background:#1d1a2e;display:flex;flex-direction:column;gap:12px;cursor:default}
+.t-bible::after{display:none}
+.t-bible .poster{font-size:40px;color:#fff}
+.t-bible .poster i{color:#d4c8ff}
+.t-bible p{margin:0;font:400 17px/1.5 "PC Serif",Georgia,serif;color:rgba(255,255,255,.82);max-width:34em}
+.t-bible a{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 18px;border-radius:25px;background:#fff;color:#1d1a2e;text-decoration:none;font-weight:500;font-size:15px;align-self:stretch}
+.t-bible a span{flex:1}
+@media (hover:hover){.t-bible:hover{transform:none}}
 .foot-note{margin:18px 6px 0;color:var(--mute);font-size:12px;line-height:1.5}
 </style>
 <section class="screen on" id="s-home" aria-label="Home">
@@ -165,6 +173,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
     </div>
     <div class="pull" id="pull" role="button" tabindex="0" aria-label="Slide to pull a random promise">
       <span class="fill"></span><span class="txt">slide to pull a promise</span><span class="knob"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+    </div>
+    <div class="tile t-bible">
+      <span class="poster">a little card,<br><span style="padding-left:.55em">a big <i>(book)</i></span></span>
+      <p>Each promise here is just a taste. The full story of God’s love is in the Bible itself, so keep it close and let these cards lead you back to it.</p>
+      <a href="https://www.bible.com/bible/206/JHN.1.WEBUS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span>Open the Bible · start with John</span>↗</a>
     </div>
   </div>
   <p class="foot-note">promisecard.co · Scripture from the World English Bible (Classic), public domain.</p>
@@ -1435,6 +1448,10 @@ body{background:radial-gradient(70% 40% at 0% 0%,rgba(255,170,200,.28),transpare
   .t-last{grid-column:1/3}.t-morning{grid-column:3/5}
   .grid:has(.t-morning[hidden]) .t-last{grid-column:1/-1}
   .pull{grid-column:1/-1}
+  .t-bible{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;column-gap:28px}
+  .t-bible .poster{flex:none}
+  .t-bible p{flex:1;min-width:260px}
+  .t-bible a{flex-basis:100%}
   .mine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   #stage{margin:0;max-height:820px}
   .sheet-bg{align-items:center;padding:24px}
