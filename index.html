@@ -158,12 +158,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
         <button class="dbtn" data-go="browse" data-mode="send">Send a promise</button>
       </div>
       <button class="dsurprise" id="dSurprise">or surprise me with a random promise</button>
+      <span class="lv" hidden><i></i><b class="lvn">0</b>&nbsp;page views and counting</span>
     </div>
     <div class="dh-art" id="dhArt" aria-label="Today’s promise"></div>
   </section>
   <header class="brand">
     <h1 class="poster" aria-label="promisecard.co"><div>promise</div><div class="l2"><i>(card.co)</i></div></h1>
     <p class="cap">100 promises from scripture · + your response</p>
+    <span class="lv" hidden><i></i><b class="lvn">0</b>&nbsp;page views and counting</span>
   </header>
   <div class="grid">
     <button class="tile t-draw" data-go="browse" aria-label="Draw your promise">
@@ -1326,6 +1328,14 @@ stBody.addEventListener('click',e=>{ const li=e.target.closest('.live li'); if(!
 stBody.addEventListener('keydown',e=>{ const li=e.target.closest&&e.target.closest('.live li'); if(li&&(e.key===' '||e.key==='Enter')){ e.preventDefault(); li.click(); } });
 let qT=0; stBody.addEventListener('input',e=>{ const ta=e.target.closest('textarea'); if(!ta) return; clearTimeout(qT); qT=setTimeout(()=>{ saveMe('q'+ta.dataset.i,ta.value); const m=document.getElementById('sqs'+ta.dataset.i); if(m){ m.textContent='saved on this phone'; setTimeout(()=>m.textContent='',1800); } },500); });
 window.__study={open:openStudy,load:loadStudy,html:studyHTML};
+/* live page-view counter on the homepage: total views only, refreshed every minute */
+(()=>{ if(!PUSH_API||PUSH_API.startsWith('/*')) return;
+  const els=[...document.querySelectorAll('.lv')]; let shown=0;
+  const paint=n=>els.forEach(e=>{ e.querySelector('.lvn').textContent=n.toLocaleString(); e.hidden=false; });
+  const count=to=>{ const from=shown, t0=performance.now(), d=from?600:1200; const step=now=>{ const p=Math.min(1,(now-t0)/d), v=Math.round(from+(to-from)*(1-Math.pow(1-p,3))); paint(v); if(p<1) requestAnimationFrame(step); else shown=to; }; requestAnimationFrame(step); };
+  const load=()=>fetch(PUSH_API+'/public').then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.views>0) count(Math.max(j.views,shown)); }).catch(()=>{});
+  setTimeout(load,600); setInterval(()=>{ if(!document.hidden) load(); },60000);
+})();
 /* links straight to a study: promisecard.co/?study=12 */
 { const sid=+new URLSearchParams(location.search).get('study'); if(sid>=1&&sid<=N){ try{ history.replaceState({lvl:0},'',location.pathname); }catch(e){} setTimeout(()=>openStudy(sid),200); } }
 
@@ -1423,7 +1433,14 @@ body{background:radial-gradient(70% 40% at 0% 0%,rgba(255,170,200,.28),transpare
 .sn{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.8;filter:blur(.4px);animation:cfall var(--t) linear var(--d) infinite}
 .sp{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:twinkle var(--t) ease-in-out var(--d) infinite}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.gift .gfx{display:none}}
+.lv{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 14px 8px 12px;border-radius:18px;background:#fff;color:#4a4560;font-size:13px;box-shadow:0 0 0 1px rgba(40,30,80,.07)}
+.lv[hidden]{display:none}
+.brand .lv{justify-self:start;align-self:start;width:max-content}
+.lv b{font-weight:500;color:#1d1a2e;font-variant-numeric:tabular-nums}
+.lv i{width:8px;height:8px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 0 rgba(47,191,113,.5);animation:lvp 2s ease-out infinite}
+@keyframes lvp{0%{box-shadow:0 0 0 0 rgba(47,191,113,.55)}100%{box-shadow:0 0 0 9px rgba(47,191,113,0)}}
+@media (min-width:1024px){.dh-copy .lv{display:flex;width:max-content;margin-top:26px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.gift .gfx{display:none}.lv i{animation:none}}
 /* ---------- empty My cards button (was the old dark theme's green gradient) ---------- */
 .pill.epill{background:linear-gradient(120deg,#1d1a2e 0%,#3b2f7a 60%,#7f6cf0 100%);color:#fff;box-shadow:0 14px 30px -14px rgba(91,71,214,.7),inset 0 1px 0 rgba(255,255,255,.16)}
 .pill.epill .arr{background:#fff;color:#1d1a2e}
