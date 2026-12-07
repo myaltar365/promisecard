@@ -104,11 +104,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 .t-last .poster{font-size:24px;line-height:.95}
 .t-last .dot:not([style*=background]){display:none}
 .t-last .dot{position:absolute;width:120px;height:120px;right:-30px;top:-30px;border-radius:50%;filter:blur(22px);opacity:.75;z-index:-1}
-.pull{grid-column:1/-1;--x:0px;height:68px;border-radius:34px;position:relative;overflow:hidden;background:#121214;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.08);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.pull{grid-column:1/-1;--x:0px;height:68px;border-radius:34px;position:relative;overflow:hidden;background:#121214;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.08);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .pull .fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--x) + 68px);border-radius:34px;background:linear-gradient(90deg,#ff1a8c,#ff7a3a 60%,#ffd36b);filter:saturate(1.1);opacity:calc(.35 + var(--p,0)*.65)}
 .pull .txt{position:absolute;inset:0;display:grid;place-items:center;padding-left:40px;font-weight:500;letter-spacing:.01em;color:transparent;background:linear-gradient(90deg,#77737f 0%,#77737f 40%,#ffffff 50%,#77737f 60%,#77737f 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:shine 2.6s linear infinite;opacity:calc(1 - var(--p,0)*1.6)}
 @keyframes shine{from{background-position:100% 0}to{background-position:-150% 0}}
-.pull .knob{position:absolute;left:6px;top:6px;width:56px;height:56px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;transform:translateX(var(--x));box-shadow:0 6px 20px -6px rgba(255,40,140,.7)}
+.pull .knob{position:absolute;left:6px;top:6px;pointer-events:none;width:56px;height:56px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;transform:translateX(var(--x));box-shadow:0 6px 20px -6px rgba(255,40,140,.7)}
 .pull.ease .knob,.pull.ease .fill{transition:transform .5s cubic-bezier(.2,.9,.25,1),width .5s cubic-bezier(.2,.9,.25,1)}
 .install{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 12px 8px 8px;margin:2px 0 8px;border-radius:20px;background:var(--glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px var(--line);text-align:left}
 .install[hidden]{display:none}
@@ -690,16 +690,25 @@ document.getElementById('lastTile').addEventListener('click',()=>{ if(lastId) op
 
 // pull slider: drag the knob across (or tap it) to pull a random promise
 (()=>{
-  const strip=document.getElementById('pull'); let sx=null, max=0, busy=false;
-  const set=(x)=>{ strip.style.setProperty('--x',x+'px'); strip.style.setProperty('--p',(max?x/max:0).toFixed(3)); };
-  const finish=()=>{ busy=true; strip.classList.add('ease'); set(max);
-    setTimeout(()=>{ drawRandom(strip); setTimeout(()=>{ set(0); setTimeout(()=>{ strip.classList.remove('ease'); busy=false; },520); },450); },420); };
-  strip.addEventListener('pointerdown',e=>{ if(busy) return; sx=e.clientX; max=strip.clientWidth-68; strip.setPointerCapture(e.pointerId); strip.classList.remove('ease'); });
-  strip.addEventListener('pointermove',e=>{ if(sx==null) return; set(Math.max(0,Math.min(max,e.clientX-sx))); });
-  const end=e=>{ if(sx==null) return; const dx=e.clientX-sx; sx=null;
-    if(dx>max*.55 || Math.abs(dx)<5){ max=strip.clientWidth-68; finish(); } else { strip.classList.add('ease'); set(0); setTimeout(()=>strip.classList.remove('ease'),520); } };
-  strip.addEventListener('pointerup',end); strip.addEventListener('pointercancel',()=>{ sx=null; strip.classList.add('ease'); set(0); });
-  strip.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&!busy){ e.preventDefault(); max=strip.clientWidth-68; finish(); } });
+  const strip=document.getElementById('pull'); let sx=null, sy=0, x=0, max=0, busy=false, pid=null, horiz=false;
+  const set=v=>{ x=v; strip.style.setProperty('--x',v+'px'); strip.style.setProperty('--p',(max?v/max:0).toFixed(3)); };
+  const snapBack=()=>{ strip.classList.add('ease'); set(0); setTimeout(()=>strip.classList.remove('ease'),520); };
+  const finish=()=>{ if(busy) return; busy=true; sx=null; max=strip.clientWidth-68; strip.classList.add('ease'); set(max);
+    try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){}
+    setTimeout(()=>{ drawRandom(strip); setTimeout(()=>{ set(0); setTimeout(()=>{ strip.classList.remove('ease'); busy=false; },520); },450); },380); };
+  strip.addEventListener('pointerdown',e=>{ if(busy||(e.pointerType==='mouse'&&e.button!==0)) return; sx=e.clientX; sy=e.clientY; horiz=false; pid=e.pointerId; max=strip.clientWidth-68; strip.classList.remove('ease'); });
+  strip.addEventListener('pointermove',e=>{ if(sx==null||e.pointerId!==pid) return;
+    const dx=e.clientX-sx, dy=e.clientY-sy;
+    if(!horiz){ if(Math.abs(dx)<6) return; if(Math.abs(dy)>Math.abs(dx)){ sx=null; return; } horiz=true; try{ strip.setPointerCapture(pid); }catch(_){} }
+    set(Math.max(0,Math.min(max,dx)));
+    if(x>=max-2) finish(); });
+  const end=e=>{ if(sx==null||e.pointerId!==pid) return; const moved=horiz; sx=null; horiz=false;
+    if(!moved){ finish(); return; }            // a tap pulls a promise too
+    if(x>max*.55) finish(); else snapBack(); };
+  strip.addEventListener('pointerup',end);
+  strip.addEventListener('pointercancel',()=>{ if(sx==null&&!horiz) return; sx=null; horiz=false; snapBack(); });
+  strip.addEventListener('lostpointercapture',()=>{ if(sx!=null&&!busy){ sx=null; horiz=false; snapBack(); } });
+  strip.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&!busy){ e.preventDefault(); finish(); } });
 })();
 
 /* ================= DRAW (a random promise) ================= */
@@ -1525,8 +1534,8 @@ body{background:radial-gradient(70% 40% at 0% 0%,rgba(255,170,200,.28),transpare
 
 /* ---------- explore the scripture ---------- */
 .explore{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;max-width:440px;min-height:56px;margin:6px auto 12px;padding:0 20px;border-radius:28px;background:linear-gradient(120deg,#1d1a2e 0%,#3b2f7a 55%,#7f6cf0 100%);color:#fff;font-size:16px;font-weight:500;box-shadow:0 14px 30px -14px rgba(91,71,214,.75),inset 0 1px 0 rgba(255,255,255,.18)}
-.explore::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:shine 3.6s ease-in-out 1s infinite}
-@keyframes shine{0%,70%{left:-60%}100%{left:130%}}
+.explore::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:eshine 3.6s ease-in-out 1s infinite}
+@keyframes eshine{0%,70%{left:-60%}100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.explore::after{display:none}}
 .explore span{flex:1;text-align:left}
 .explore i{font-style:normal;font-size:18px;color:#fff;opacity:.9}
