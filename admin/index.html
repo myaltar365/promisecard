@@ -57,6 +57,14 @@ button{font:inherit;border:0;cursor:pointer}
 .chart .bar:first-child .tip{left:0;transform:none}.chart .bar:last-child .tip{left:auto;right:0;transform:none}
 .chart .ymax{position:absolute;top:-2px;left:0;font:11px "PC Mono",monospace;color:var(--mute);border-bottom:1px dashed rgba(40,30,80,.14);width:100%;padding-bottom:2px;pointer-events:none}
 .axis{display:flex;justify-content:space-between;font:11px "PC Mono",monospace;color:var(--mute);margin-top:6px}
+.pv{display:flex;align-items:stretch;gap:8px;margin-top:8px}
+.pv>div:first-child{flex:1.3;border-radius:18px;padding:16px 16px 14px;color:#fff;background:linear-gradient(120deg,#1d1a2e 0%,#3b2f7a 60%,#7f6cf0 100%)}
+.pv span{display:block;font-size:12px;opacity:.8}
+.pv>div:first-child b{display:block;font-weight:400;font-size:48px;letter-spacing:-.05em;line-height:1;margin-top:10px}
+.pvs{flex:1;display:grid;gap:8px}
+.pvs div{border-radius:16px;padding:10px 12px;background:#f6f5f9}
+.pvs span{color:var(--mute);opacity:1}
+.pvs b{display:block;font-weight:400;font-size:24px;letter-spacing:-.04em;line-height:1;margin-top:6px}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 .facts div{display:flex;gap:8px;align-items:center}
 .facts b{font-weight:400;font-size:28px;letter-spacing:-.04em}
@@ -98,12 +106,13 @@ button{font:inherit;border:0;cursor:pointer}
       <div class="tile"><span>Last 30 days</span><b id="vMonth">0</b></div>
       <div class="tile"><span>All time</span><b id="vTotal">0</b></div>
     </div>
+    <div class="pv"><div><span>Page views · all time</span><b id="pvAll">0</b></div><div class="pvs"><div><span>Today</span><b id="pvToday">0</b></div><div><span>Last 7 days</span><b id="pvWeek">0</b></div></div></div>
     <div class="chart" id="vChart" role="img"></div>
     <div class="axis"><span id="ax0"></span><span id="ax1"></span></div>
     <div class="facts">
       <div><b id="fSent">0</b><span>promises sent<br><em id="fPhoto"></em></span></div>
       <div><b id="fOpens">0</b><span>gift links<br>opened</span></div>
-      <div><b id="fViews">0</b><span>times the app<br>was opened</span></div>
+      <div><b id="fVisitors">0</b><span>people in<br>the last 30 days</span></div>
     </div>
     <p class="cap" id="vSince">Visitors are counted per phone or computer, once a day. No names or personal details are stored.</p>
   </div>
@@ -164,7 +173,7 @@ const fmtDay=(s,o)=>new Date(s+'T00:00:00').toLocaleDateString(undefined,o);
 function drawVisits(v){
   const n=x=>Number(x||0).toLocaleString();
   $('vToday').textContent=n(v.today); $('vWeek').textContent=n(v.week); $('vMonth').textContent=n(v.month); $('vTotal').textContent=n(v.total);
-  $('fSent').textContent=n(v.sent); $('fPhoto').textContent=v.sentPhoto?`${n(v.sentPhoto)} with a photo`:''; $('fOpens').textContent=n(v.giftOpens); $('fViews').textContent=n(v.views);
+  $('fSent').textContent=n(v.sent); $('fPhoto').textContent=v.sentPhoto?`${n(v.sentPhoto)} with a photo`:''; $('fOpens').textContent=n(v.giftOpens); $('fVisitors').textContent=n(v.month); $('pvAll').textContent=n(v.views); $('pvToday').textContent=n(v.viewsToday); $('pvWeek').textContent=n(v.viewsWeek);
   const days=v.days||[], max=Math.max(1,...days.map(x=>x.v));
   $('vChart').innerHTML=`<span class="ymax">${max}</span>`+days.map(x=>`<div class="bar${x.v?'':' zero'}" tabindex="0" aria-label="${fmtDay(x.day,{weekday:'long',day:'numeric',month:'long'})}: ${x.v} visitor${x.v===1?'':'s'}"><i style="height:${x.v?Math.max(4,x.v/max*100*0.86):0}%"></i><span class="tip">${fmtDay(x.day,{weekday:'short',day:'numeric',month:'short'})} · ${x.v} visitor${x.v===1?'':'s'}</span></div>`).join('');
   $('vChart').setAttribute('aria-label',`Visitors per day for the last ${days.length} days`);

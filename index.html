@@ -133,8 +133,34 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 @media (hover:hover){.t-bible:hover{transform:none}}
 .foot-note{margin:18px 6px 0;color:var(--mute);font-size:12px;line-height:1.5}
 </style>
+<nav class="dnav" aria-label="Main">
+  <button class="dlogo" data-go="home" aria-label="promisecard.co home"><img src="icons/icon-192.png" alt="" width="34" height="34"><span>promise<i>card</i>.co</span></button>
+  <div class="dlinks">
+    <button data-go="browse" data-nav="browse">Draw a promise</button>
+    <button data-go="browse" data-mode="send" data-nav="send">Send a promise</button>
+    <button data-go="mine" data-nav="mine">My cards</button>
+    <button id="navToday">Today’s promise</button>
+  </div>
+  <div class="dright">
+    <a class="dsugg" href="mailto:apps@outcastnow.com?subject=Suggestion%20for%20promisecard.co">Suggest an idea</a>
+    <button class="dcta" data-go="browse">Draw your promise</button>
+  </div>
+</nav>
 <section class="screen on" id="s-home" aria-label="Home">
   <button class="install" id="installBtn" hidden><img src="icons/icon-192.png" alt="" width="34" height="34"><span><b>Add promisecard.co to your home screen</b><small>Open it like an app, any time</small></span><span class="plus">+</span></button>
+  <section class="dhero" aria-label="Welcome">
+    <div class="dh-copy">
+      <span class="dkick">100 promises from scripture · free · no sign-up</span>
+      <h1 class="poster">a little reminder<br>of God’s <i>(promises)</i></h1>
+      <p>Draw a promise from the Bible, flip it to read your response, explore the passage in a short study, and send it to someone you love.</p>
+      <div class="dh-btns">
+        <button class="dbtn main" data-go="browse">Draw your promise <span>→</span></button>
+        <button class="dbtn" data-go="browse" data-mode="send">Send a promise</button>
+      </div>
+      <button class="dsurprise" id="dSurprise">or surprise me with a random promise</button>
+    </div>
+    <div class="dh-art" id="dhArt" aria-label="Today’s promise"></div>
+  </section>
   <header class="brand">
     <h1 class="poster" aria-label="promisecard.co"><div>promise</div><div class="l2"><i>(card.co)</i></div></h1>
     <p class="cap">100 promises from scripture · + your response</p>
@@ -180,6 +206,22 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
       <a href="https://www.bible.com/bible/206/JHN.1.WEBUS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg><span>Open the Bible · start with John</span>↗</a>
     </div>
   </div>
+  <section class="dhow" aria-label="How it works">
+    <h2 class="poster">how <i>it</i> (works)</h2>
+    <ol>
+      <li><b>01</b><h3>Draw</h3><p>Scroll the deck of 100 promises from scripture, or let one find you.</p></li>
+      <li><b>02</b><h3>Flip</h3><p>Turn the card over to read a verse you can pray back to God.</p></li>
+      <li><b>03</b><h3>Explore</h3><p>Open a short study: the setting, who wrote it, why, and what it means today.</p></li>
+      <li><b>04</b><h3>Send</h3><p>Share it with a friend for a birthday, Christmas or any day, with a photo and a note.</p></li>
+    </ol>
+  </section>
+  <p class="sugg-line">Have an idea, or spotted something to fix? <a href="mailto:apps@outcastnow.com?subject=Suggestion%20for%20promisecard.co">Send a suggestion</a> to apps@outcastnow.com</p>
+  <footer class="dfoot">
+    <div><span class="dlogo2">promise<i>card</i>.co</span><p>A little reminder of God’s promises, whenever you need one.</p></div>
+    <div class="dfl"><b>Explore</b><button data-go="browse">Draw a promise</button><button data-go="browse" data-mode="send">Send a promise</button><button data-go="mine">My cards</button></div>
+    <div class="dfl"><b>Read</b><a href="https://www.bible.com/bible/206/JHN.1.WEBUS" target="_blank" rel="noopener">Open the Bible ↗</a><a href="https://www.bible.com/bible/206/PSA.23.WEBUS" target="_blank" rel="noopener">Psalm 23 ↗</a></div>
+    <div class="dfl"><b>Contact</b><a href="mailto:apps@outcastnow.com?subject=Suggestion%20for%20promisecard.co">apps@outcastnow.com</a><span>Suggestions always welcome</span></div>
+  </footer>
   <p class="foot-note">promisecard.co · Scripture from the World English Bible (Classic), public domain.</p>
 </section>
 
@@ -470,6 +512,7 @@ const N = CARDS.length;
 /* ================= CATEGORY GRADIENTS =================
    One soft gradient field per category (grad/NAME-l.webp for cards, -p for tall share images). */
 const PUSH_API='https://mncxfwbucxhalwjklzgl.supabase.co/functions/v1/promisecard-push';
+const dayCard=()=>{ const d=new Date(), n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); return (n*37)%N+1; };
 /* anonymous visit count for the admin page: a random id kept on this device, no personal data */
 try{ if(/vercel\.app$|promisecard\.co$/.test(location.hostname) && !PUSH_API.startsWith('/*')){
   let vid=localStorage.getItem('promisecard.vid');
@@ -611,6 +654,7 @@ function go(name,fromNav){
   screen=name; window.scrollTo(0,0);
   if(name==='browse'){ document.getElementById('browseTitle').innerHTML=sendMode?'send <i>a</i> (promise)':'draw <i>your</i> (promise)'; document.getElementById('browseHint').textContent=sendMode?'pick a card to send':'swipe down for the next · tap to open'; }
   if(name==='home') renderHome();
+  try{ markDNav(); }catch(e){}
   if(name==='browse') { requestAnimationFrame(renderStack); }
   if(name==='mine') renderMine();
 }
@@ -619,7 +663,18 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if
   sendMode=b.dataset.mode==='send'; go(b.dataset.go); });
 
 /* ================= HOME ================= */
+function renderDHero(){
+  const art=document.getElementById('dhArt'); if(!art || art.dataset.done) return;
+  const today=dayCard(), others=[1,2].map(k=>((today-1+k*37)%N)+1);
+  art.innerHTML=[others[1],others[0],today].map((id,i)=>`<div class="pc c${i}" data-id="${id}">${cardHTML(byId(id))}</div>`).join('')+'<span class="tag">today’s promise</span>';
+  art.dataset.done=1;
+}
+document.getElementById('dhArt').addEventListener('click',e=>{ const p=e.target.closest('.pc'); if(p) openFocus(+p.dataset.id,{from:'hero',rect:p.getBoundingClientRect()}); });
+document.getElementById('dSurprise').addEventListener('click',()=>drawRandom());
+document.getElementById('navToday').addEventListener('click',()=>openFocus(dayCard(),{from:'daily'}));
+function markDNav(){ document.querySelectorAll('.dlinks [data-nav]').forEach(b=>b.classList.toggle('on', screen==='browse'?(b.dataset.nav===(sendMode?'send':'browse')):b.dataset.nav===screen)); }
 function renderHome(){
+  renderDHero();
   const d=new Date();
   document.getElementById('dateNum').textContent=d.getDate();
   document.getElementById('dateTop').textContent=DAY[d.getDay()];
@@ -801,7 +856,7 @@ document.querySelectorAll('.sheet-bg').forEach(bg=>bg.addEventListener('click',e
 /* ================= MY CARDS ================= */
 function renderMine(){
   const g=document.getElementById('mineGrid');
-  if(!saved.length){ g.style.display='block'; g.innerHTML=`<div class="empty">${ICONS.save.replace('<svg','<svg aria-hidden="true"')}<p>No saved promises yet. Draw one, then tap Save to keep it with a date and what it’s for.</p><button class="pill" data-go="browse">Draw a promise <span class="arr">→</span></button></div>`; return; }
+  if(!saved.length){ g.style.display='block'; g.innerHTML=`<div class="empty">${ICONS.save.replace('<svg','<svg aria-hidden="true"')}<p>No saved promises yet. Draw one, then tap Save to keep it with a date and what it’s for.</p><button class="pill epill" data-go="browse">Draw a promise <span class="arr">→</span></button></div>`; return; }
   g.style.display='grid';
   const list=[...saved].sort((a,b)=>b.date.localeCompare(a.date));
   g.innerHTML=list.map(x=>{ const c=byId(x.id), d=parseISO(x.date);
@@ -1169,7 +1224,6 @@ document.getElementById('giftSave').addEventListener('click',()=>{
 /* ================= MORNING PROMISE (push notifications) =================
    The phone subscribes with the browser's push service; the promisecard push function
    sends "check your promise for the day" at 8 a.m. in the person's own time zone. */
-const dayCard=()=>{ const d=new Date(), n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); return (n*37)%N+1; };
 (()=>{
   const tile=document.getElementById('morningTile'), btn=document.getElementById('morningBtn'), cap=document.getElementById('morningCap');
   if(!PUSH_API || PUSH_API.startsWith('/*')) return;
@@ -1242,7 +1296,7 @@ function studyHTML(c,s,B){
     <div class="yv"><a class="main" href="${s.y.chapter}" target="_blank" rel="noopener">${BOOKSVG}<span>Read all of ${esc(s.y.chap)}</span>↗</a>
     <a class="alt" href="${s.y.verse}" target="_blank" rel="noopener"><span>Open ${esc(c.pr)} in YouVersion</span>↗</a>
     <a class="alt" href="${s.ry}" target="_blank" rel="noopener"><span>Your response: ${esc(c.rr)}</span>↗</a></div></section>
-  <p class="sfoot">These notes are a companion to the Bible, never a replacement: the best study is reading God’s word itself. Scripture: World English Bible (public domain). Study notes by promisecard.co, written as an introduction. Where authorship is debated, the traditional view is given along with other views.</p>`;
+  <p class="sfoot">These notes are a companion to the Bible, never a replacement: the best study is reading God’s word itself. Scripture: World English Bible (public domain). Study notes by promisecard.co, written as an introduction. Spotted something? <a href="mailto:apps@outcastnow.com?subject=Suggestion%20for%20promisecard.co">apps@outcastnow.com</a>. Where authorship is debated, the traditional view is given along with other views.</p>`;
 }
 const BOOKSVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>';
 async function openStudy(id){
@@ -1370,6 +1424,88 @@ body{background:radial-gradient(70% 40% at 0% 0%,rgba(255,170,200,.28),transpare
 .sp{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:twinkle var(--t) ease-in-out var(--d) infinite}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.gift .gfx{display:none}}
+/* ---------- empty My cards button (was the old dark theme's green gradient) ---------- */
+.pill.epill{background:linear-gradient(120deg,#1d1a2e 0%,#3b2f7a 60%,#7f6cf0 100%);color:#fff;box-shadow:0 14px 30px -14px rgba(91,71,214,.7),inset 0 1px 0 rgba(255,255,255,.16)}
+.pill.epill .arr{background:#fff;color:#1d1a2e}
+.sugg-line{margin:22px 6px 0;font-size:14px;line-height:1.5;color:#6f6a85;text-align:center}
+.sugg-line a{color:#1d1a2e;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.sfoot a{color:inherit}
+.dnav,.dhero,.dhow,.dfoot{display:none}
+/* ---------- desktop: a proper website layout ---------- */
+@media (min-width:1024px){
+  body{background-attachment:fixed}
+  .dnav{display:flex;align-items:center;gap:24px;position:sticky;top:0;z-index:40;height:72px;margin:-28px calc(50% - 50vw) 0;padding:0 max(32px,calc((100vw - 1136px)/2));background:rgba(243,242,246,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(40,30,80,.07)}
+  .dlogo{display:flex;align-items:center;gap:10px;font-size:20px;letter-spacing:-.03em;color:#1d1a2e;padding:0}
+  .dlogo img{border-radius:9px;box-shadow:0 0 0 1px rgba(40,30,80,.08)}
+  .dlogo i,.dlogo2 i{font-style:italic}
+  .dlinks{display:flex;gap:4px;margin-left:12px}
+  .dlinks button{white-space:nowrap;min-height:40px;padding:0 14px;border-radius:20px;color:#4a4560;font-size:15px}
+  .dlinks button:hover{background:rgba(40,30,80,.06);color:#1d1a2e}
+  .dlinks button.on{background:#fff;color:#1d1a2e;box-shadow:0 0 0 1px rgba(40,30,80,.08)}
+  .dright{margin-left:auto;display:flex;align-items:center;gap:16px}
+  .dsugg{white-space:nowrap;font-size:14px;color:#6f6a85;text-decoration:none}
+  .dsugg:hover{color:#1d1a2e}
+  .dcta{white-space:nowrap;min-height:44px;padding:0 20px;border-radius:22px;background:#1d1a2e;color:#fff;font-weight:500;font-size:15px}
+  .dcta:hover{background:#2c2746}
+  body .app{max-width:1200px;padding:28px 32px 48px}
+  #s-home .brand,#s-home .t-draw,#s-home .pull,#s-home .install{display:none!important}
+  .dhero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:48px;min-height:min(620px,calc(100vh - 140px));padding:24px 0 48px}
+  .dkick{display:inline-block;font:400 13px/1 "PC Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#6f6a85;padding:9px 14px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(40,30,80,.07)}
+  .dhero h1{font-size:clamp(68px,6.4vw,96px);margin:22px 0 22px;color:#1d1a2e}
+  .dhero h1 i{font-style:italic}
+  .dh-copy p{font:400 21px/1.5 "PC Serif",Georgia,serif;color:#3b3654;max-width:30em;margin:0}
+  .dh-btns{display:flex;gap:12px;margin-top:30px}
+  .dbtn{min-height:56px;padding:0 26px;border-radius:28px;font-weight:500;font-size:16px;background:#fff;color:#1d1a2e;box-shadow:0 0 0 1px rgba(40,30,80,.1);display:inline-flex;align-items:center;gap:12px}
+  .dbtn.main{background:linear-gradient(120deg,#1d1a2e 0%,#3b2f7a 60%,#7f6cf0 100%);color:#fff;box-shadow:0 16px 34px -16px rgba(91,71,214,.75)}
+  .dbtn span{font-size:20px}
+  .dbtn:hover{transform:translateY(-1px)}
+  .dsurprise{margin-top:16px;padding:0;color:#6f6a85;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+  .dsurprise:hover{color:#1d1a2e}
+  .dh-art{position:relative;height:460px;perspective:1600px}
+  .dh-art .pc{position:absolute;left:50%;top:50%;--cw:min(440px,34vw);cursor:pointer;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  .dh-art .pc .face{box-shadow:0 30px 60px -28px rgba(60,40,110,.55)!important}
+  .dh-art .c0{transform:translate(-50%,-50%) translate(-70px,-90px) rotate(-9deg) scale(.86);filter:saturate(.9)}
+  .dh-art .c1{transform:translate(-50%,-50%) translate(80px,-40px) rotate(7deg) scale(.9)}
+  .dh-art .c2{transform:translate(-50%,-50%) translate(-10px,70px) rotate(-2deg);animation:hfloat 6s ease-in-out infinite}
+  .dh-art .c2:hover{animation-play-state:paused;transform:translate(-50%,-50%) translate(-10px,58px) rotate(0deg) scale(1.02)}
+  .dh-art .tag{position:absolute;right:4%;bottom:2%;font:400 12px/1 "PC Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#6f6a85;background:#fff;padding:9px 12px;border-radius:14px;box-shadow:0 0 0 1px rgba(40,30,80,.07)}
+  @keyframes hfloat{0%,100%{transform:translate(-50%,-50%) translate(-10px,70px) rotate(-2deg)}50%{transform:translate(-50%,-50%) translate(-10px,58px) rotate(-1deg)}}
+  @media (prefers-reduced-motion:reduce){.dh-art .c2{animation:none}}
+  #s-home .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  #s-home .t-send{grid-column:1/3;grid-row:1;min-height:220px}
+  #s-home .t-mine{grid-column:3;grid-row:1}#s-home .t-date{grid-column:4;grid-row:1}
+  #s-home .t-mine,#s-home .t-date{height:auto;min-height:220px}
+  #s-home .t-last{grid-column:1/3;min-height:150px}#s-home .t-morning{grid-column:3/5;min-height:150px}
+  #s-home .grid:has(.t-morning[hidden]) .t-last{grid-column:1/-1}
+  #s-home .t-bible{grid-column:1/-1;padding:34px 36px}
+  .t-bible .poster{font-size:48px}
+  .dhow{display:block;margin-top:64px}
+  .dhow h2{font-size:56px;margin:0 0 24px;color:#1d1a2e}
+  .dhow h2 i{font-style:italic}
+  .dhow ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .dhow li{padding:26px 24px;border-radius:24px;background:linear-gradient(165deg,#fff,rgba(255,255,255,.8));box-shadow:0 0 0 1px rgba(40,30,80,.05),0 14px 30px -24px rgba(60,40,110,.4)}
+  .dhow li b{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#1d1a2e;color:#fff;font:500 13px "PC Sans"}
+  .dhow h3{font-weight:400;font-size:30px;letter-spacing:-.04em;margin:18px 0 8px;text-transform:lowercase}
+  .dhow li p{margin:0;font-size:15px;line-height:1.5;color:#4a4560}
+  .sugg-line{margin-top:40px;font-size:15px}
+  .dfoot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;margin-top:40px;padding:36px 0 8px;border-top:1px solid rgba(40,30,80,.1)}
+  .dlogo2{font-size:28px;letter-spacing:-.04em;color:#1d1a2e}
+  .dfoot p{margin:8px 0 0;color:#6f6a85;font-size:15px;max-width:22em}
+  .dfl{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:15px}
+  .dfl b{font:400 12px/1 "PC Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:#7a7590;margin-bottom:4px}
+  .dfl button,.dfl a{padding:0;color:#1d1a2e;text-decoration:none;font-size:15px}
+  .dfl button:hover,.dfl a:hover{text-decoration:underline;text-underline-offset:3px}
+  .dfl span{color:#7a7590;font-size:13px}
+  .foot-note{text-align:center;margin-top:26px}
+  body #s-browse,body #s-mine{max-width:1000px;margin:0 auto}
+  body .topbar .back{display:none}
+  body .topbar{margin-top:28px;margin-bottom:18px}
+  body .topbar h2,body .topbar .poster{font-size:56px}
+  body .mine-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  #s-home .t-send .poster{font-size:64px}
+  .dh-art .pc{--cw:min(420px,32vw)}
+}
+
 /* ---------- explore the scripture ---------- */
 .explore{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;width:100%;max-width:440px;min-height:56px;margin:6px auto 12px;padding:0 20px;border-radius:28px;background:linear-gradient(120deg,#1d1a2e 0%,#3b2f7a 55%,#7f6cf0 100%);color:#fff;font-size:16px;font-weight:500;box-shadow:0 14px 30px -14px rgba(91,71,214,.75),inset 0 1px 0 rgba(255,255,255,.18)}
 .explore::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:shine 3.6s ease-in-out 1s infinite}
