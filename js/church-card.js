@@ -124,7 +124,7 @@
     // QR panel
     const px = 1150, ps = 640, py = (1080 - ps - 100) / 2;
     ctx.save(); ctx.shadowColor = 'rgba(20,10,40,.35)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 20; rr(ctx, px, py, ps, ps, 56); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
-    drawQR(ctx, d.url, px + 20, py + 20, ps - 40);
+    drawQR(ctx, d.qr || d.url, px + 20, py + 20, ps - 40);
     ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = '500 40px "PC Sans"'; ctx.fillText(d.url.replace(/^https?:\/\//, ''), px + ps / 2, py + ps + 80);
     ctx.textAlign = 'left';
     return cv;

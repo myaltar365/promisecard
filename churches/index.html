@@ -80,6 +80,29 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
 .qrprev canvas{width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 1px var(--line);display:block}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats div{padding:14px;border-radius:16px;background:#f8f7fb}.stats span{display:block;font-size:12px;color:var(--mute)}.stats b{display:block;font-weight:400;font-size:34px;letter-spacing:-.04em;line-height:1;margin-top:8px}
+.pw{position:relative}.pw input{padding-right:84px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:40px;padding:0 12px;border:0;border-radius:12px;background:none;color:#4a4560;font:500 13px "PC Sans";cursor:pointer;display:flex;align-items:center;gap:6px}
+.eye:hover{background:#efedf5}
+.csv{margin-top:14px;padding:14px;border-radius:16px;background:#f8f7fb;display:grid;gap:10px}
+.csv b{font-weight:500}
+.csv .row .btn{min-height:44px;padding:0 16px;font-size:14px}
+.imp{padding:14px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--line);display:grid;gap:10px;font-size:14px}
+.imp ul{margin:0;padding-left:18px;color:#c0284a;font-size:13px}
+.stat5{margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+@media (min-width:760px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpis div{padding:14px;border-radius:16px;background:#f8f7fb}.kpis span{display:block;font-size:12px;color:var(--mute)}.kpis b{display:block;font-weight:400;font-size:38px;letter-spacing:-.04em;line-height:1;margin-top:8px}.kpis small{display:block;font-size:12px;color:var(--mute);margin-top:6px}
+.kpis .hero{background:linear-gradient(140deg,#efeaff,#fff)}
+.chart{position:relative;margin-top:16px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid rgba(40,30,80,.14)}
+.bars i{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;cursor:default}
+.bars i span{display:block;width:100%;background:#7f6cf0;border-radius:4px 4px 0 0;min-height:0}
+.bars i:hover span,.bars i:focus span{background:#5b47d6}
+.bars i.zero span{background:rgba(40,30,80,.1);height:2px!important;border-radius:1px}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.4;padding:8px 10px;border-radius:10px;transform:translate(-50%,-100%);white-space:nowrap;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.how{font-size:13px;color:var(--mute);margin:12px 0 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:24px;font-size:14px;transition:transform .35s;visibility:hidden;z-index:9}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 [hidden]{display:none!important}
@@ -107,7 +130,7 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
         <div class="tabs" role="tablist"><button type="button" class="on" data-t="up" role="tab">Create your page</button><button type="button" data-t="in" role="tab">Log in</button></div>
         <div id="nameWrap"><label for="aName">Church name</label><input type="text" id="aName" maxlength="80" autocomplete="organization"></div>
         <label for="aEmail">Email</label><input type="email" id="aEmail" required autocomplete="email">
-        <label for="aPw">Password</label><input type="password" id="aPw" required minlength="6" autocomplete="new-password">
+        <label for="aPw">Password</label><div class="pw"><input type="password" id="aPw" required minlength="6" autocomplete="new-password"><button type="button" class="eye" id="aEye" aria-controls="aPw" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Show</span></button></div>
         <p class="note" id="pwNote">At least 6 characters.</p>
         <div class="err" id="aErr" role="alert"></div>
         <button class="btn main full" id="aBtn">Create our church page</button>
@@ -157,6 +180,12 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
             <div class="vlist" id="vList"></div>
             <div class="row" style="margin-top:10px"><button type="button" class="btn" id="vAdd">+ Add a verse</button><button type="button" class="btn main" id="vSave">Save verses</button></div>
             <p class="note">Type a reference like <b>Psalm 23:1</b> and tap “Fill text” to bring in the World English Bible text, or paste your own translation. The headline is optional, like “I am your shepherd”.</p>
+            <div class="csv">
+              <div><b>Have a lot of verses?</b> Use a spreadsheet. Download the template, fill in one verse per row (reference, headline, verse text), save it as CSV and upload it here. Leave the verse text empty and we’ll fill it in from the World English Bible.</div>
+              <div class="row"><button type="button" class="btn" id="csvDl">Download CSV template</button><button type="button" class="btn" id="csvUp">Upload CSV</button></div>
+              <input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden>
+              <div class="imp" id="csvRes" hidden></div>
+            </div>
           </div>
         </div>
 
@@ -171,9 +200,19 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
             <canvas id="slidePv"></canvas>
             <div class="row"><button class="btn main" id="dlSlide">Download 16:9 slide</button><button class="btn" id="dlQr">Download QR code only</button></div>
           </div>
-          <div class="stats"><div><span>Page opened</span><b id="sVisit">0</b></div><div><span>Cards revealed</span><b id="sDraw">0</b></div><div><span>Cards saved</span><b id="sSave">0</b></div></div>
         </div>
       </div>
+    </div>
+    <div class="card stat5" id="statsCard">
+      <div class="row" style="justify-content:space-between"><h2 class="poster" style="margin:0">5. <i>who</i> (came)</h2><button type="button" class="mini" id="sRefresh">Refresh</button></div>
+      <div class="kpis">
+        <div class="hero"><span>People reached</span><b id="sPeople">0</b><small id="sPeopleSub">phones that opened your page</small></div>
+        <div><span>Scanned your QR code</span><b id="sScans">0</b><small id="sScanSub">people</small></div>
+        <div><span>Promises revealed</span><b id="sDraw">0</b><small>slides to reveal</small></div>
+        <div><span>Saved or shared</span><b id="sSave">0</b><small id="sSaveSub">to stories and photos</small></div>
+      </div>
+      <div class="chart" id="chart" role="img" aria-label="People reached per day, last 30 days"><div class="bars" id="bars"></div><div class="axis"><span id="ax0"></span><span>people per day · last 30 days</span><span id="ax1"></span></div><div class="tip" id="tip"></div></div>
+      <p class="how">Each phone is counted once, even if it opens the page several times. Scans are counted when someone opens your page from the QR code on your slide. Nothing personal is stored.</p>
     </div>
     <p class="foot">Need help or a password reset? <a href="mailto:apps@outcastnow.com">apps@outcastnow.com</a> · <button class="link" id="chPw" style="min-height:0">Change password</button></p>
   </section>
@@ -185,10 +224,11 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
 const API='https://mncxfwbucxhalwjklzgl.supabase.co/functions/v1/promisecard-church';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ=(()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'; }catch(e){ return 'UTC'; } })();
 let token=localStorage.getItem('pcchurch')||'', P=null, verses=[], mode='ours', signup=true, imgs={};
 const toast=m=>{ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2600); };
 async function call(path,body,method){
-  const r=await fetch(API+path,{method:method||(body?'POST':'GET'),headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
+  const r=await fetch(API+path,{method:method||(body?'POST':'GET'),headers:{'content-type':'application/json','x-tz':TZ,...(token?{authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
   const d=await r.json().catch(()=>({error:'Something went wrong. Try again.'}));
   if(r.status===401&&token){ token=''; localStorage.removeItem('pcchurch'); showOut(); }
   if(!r.ok) throw new Error(d.error||'Something went wrong.'); return d;
@@ -217,7 +257,7 @@ function apply(d,fresh){
   const url=c.slug?`https://promisecard.co/${c.slug}`:'';
   $('pageUrl').hidden=!c.published; $('pageUrl').textContent=url.replace('https://','');
   $('openBtn').hidden=!c.published; $('openBtn').href=url; $('copyBtn').hidden=!c.published; $('qrWrap').hidden=!c.published;
-  $('sVisit').textContent=d.stats.visit; $('sDraw').textContent=d.stats.draw; $('sSave').textContent=d.stats.save;
+  drawStats(d.stats);
   refreshImages().then(()=>{ preview(); if(c.published) drawSlidePreview(); });
 }
 function setDrop(id,url,emptyTxt,hasTxt){ const el=$(id); el.classList.toggle('has',!!url);
@@ -281,12 +321,89 @@ $('pubBtn').onclick=async()=>{ $('pErr').textContent=''; const on=!P.church.publ
     apply(await call('/publish',{published:on})); toast(on?'Your page is live':'Your page is hidden'); }
   catch(e){ $('pErr').textContent=e.message; } finally{ $('pubBtn').disabled=false; } };
 $('copyBtn').onclick=async()=>{ try{ await navigator.clipboard.writeText('https://promisecard.co/'+P.church.slug); toast('Link copied'); }catch(e){ toast('Press and hold the link to copy it'); } };
-const slideData=()=>({bg:P.church.bg_url,logo:P.church.logo_url,name:P.church.name,year:P.church.year_label,url:'https://promisecard.co/'+P.church.slug});
+const slideData=()=>({bg:P.church.bg_url,logo:P.church.logo_url,name:P.church.name,year:P.church.year_label,url:'https://promisecard.co/'+P.church.slug,qr:'https://promisecard.co/'+P.church.slug+'?qr=1'});
 async function drawSlidePreview(){ const cv=await ChurchCard.slide(slideData()), pv=$('slidePv'); pv.width=960; pv.height=540; pv.getContext('2d').drawImage(cv,0,0,960,540); }
 function download(cv,name){ cv.toBlob(b=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove(); },'image/png'); }
 $('dlSlide').onclick=async()=>download(await ChurchCard.slide(slideData()),`${P.church.slug}-promise-card-slide.png`);
-$('dlQr').onclick=async()=>download(await ChurchCard.qrPng('https://promisecard.co/'+P.church.slug),`${P.church.slug}-qr-code.png`);
+$('dlQr').onclick=async()=>download(await ChurchCard.qrPng('https://promisecard.co/'+P.church.slug+'?qr=1'),`${P.church.slug}-qr-code.png`);
 $('chPw').onclick=async()=>{ const pw=prompt('New password (at least 6 characters)'); if(!pw) return; try{ await call('/password',{password:pw}); toast('Password changed'); }catch(e){ toast(e.message); } };
+/* ---------- show / hide password ---------- */
+$('aEye').onclick=()=>{ const i=$('aPw'), show=i.type==='password'; i.type=show?'text':'password'; $('aEye').setAttribute('aria-pressed',show); $('aEye').querySelector('span').textContent=show?'Hide':'Show'; i.focus(); };
+/* ---------- stats ---------- */
+const nf=n=>Number(n||0).toLocaleString();
+function drawStats(s){
+  $('sPeople').textContent=nf(s.people); $('sPeopleSub').textContent=`${nf(s.today)} today · ${nf(s.week)} this week`;
+  $('sScans').textContent=nf(s.scanPeople); $('sScanSub').textContent=`${nf(s.scans)} scan${s.scans==1?'':'s'} in all`;
+  $('sDraw').textContent=nf(s.draw); $('sSave').textContent=nf((s.save||0)+(s.share||0)); $('sSaveSub').textContent=`${nf(s.share)} shared · ${nf(s.save)} saved`;
+  const days=s.days||[], max=Math.max(1,...days.map(x=>x.people));
+  const fmt=(d,o)=>new Date(d+'T00:00:00').toLocaleDateString(undefined,o);
+  $('bars').innerHTML=days.map((x,i)=>`<i tabindex="0" data-i="${i}" class="${x.people?'':'zero'}"><span style="height:${(x.people/max*100).toFixed(1)}%"></span></i>`).join('');
+  if(days.length){ $('ax0').textContent=fmt(days[0].d,{day:'numeric',month:'short'}); $('ax1').textContent='today'; }
+  $('chart').setAttribute('aria-label',`People reached per day over the last 30 days. Busiest day: ${days.length?nf(max):0} people.`);
+  const tip=$('tip'), show=el=>{ const x=days[+el.dataset.i]; if(!x) return; tip.innerHTML=`<b>${fmt(x.d,{weekday:'short',day:'numeric',month:'short'})}</b><br>${nf(x.people)} ${x.people==1?'person':'people'} · ${nf(x.scans)} from the QR<br>${nf(x.draws)} ${x.draws==1?"promise":"promises"} revealed`;
+    const r=el.getBoundingClientRect(), c=$('chart').getBoundingClientRect(); let left=r.left-c.left+r.width/2; left=Math.max(80,Math.min(c.width-80,left)); tip.style.left=left+'px'; tip.style.top=(r.top-c.top+150-(el.firstChild.offsetHeight||2)-8)+'px'; tip.classList.add('on'); };
+  $('bars').querySelectorAll('i').forEach(el=>{ el.onmouseenter=el.onfocus=()=>show(el); el.onmouseleave=el.onblur=()=>tip.classList.remove('on'); el.ontouchstart=()=>show(el); });
+}
+$('sRefresh').onclick=async()=>{ try{ apply(await call('/me')); toast('Updated'); }catch(e){ toast(e.message); } };
+/* ---------- CSV template and upload ---------- */
+const csvCell=v=>{ v=String(v??''); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+$('csvDl').onclick=()=>{
+  const mine=verses.filter(v=>v.ref&&v.body);
+  const rows=mine.length?mine.map(v=>[v.ref,v.title||'',v.body]):[
+    ['Jeremiah 29:11','I have plans for you',''],
+    ['Isaiah 41:10','I will strengthen you','Don’t you be afraid, for I am with you. Don’t be dismayed, for I am your God. I will strengthen you. Yes, I will help you. Yes, I will uphold you with the right hand of my righteousness.'],
+    ['Psalm 23:1','','']];
+  const csv='﻿'+[['reference','headline','verse']].concat(rows).map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n';
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download=mine.length?`${P.church.slug||'church'}-verses.csv`:'promise-card-verses-template.csv'; document.body.appendChild(a); a.click(); a.remove();
+  toast(mine.length?'Your verses downloaded as a CSV':'Template downloaded');
+};
+function parseCSV(text){
+  text=text.replace(/^﻿/,'');
+  const first=text.split(/\r?\n/)[0]||'', delim=(first.split(';').length>first.split(',').length&&first.split(';').length>first.split('\t').length)?';':(first.split('\t').length>first.split(',').length?'\t':',');
+  const rows=[]; let row=[], cell='', q=false;
+  for(let i=0;i<text.length;i++){ const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q=false; } else cell+=ch; continue; }
+    if(ch==='"'&&cell==='') q=true; else if(ch===delim){ row.push(cell); cell=''; } else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; } else cell+=ch; }
+  if(cell!==''||row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r=>r.some(c=>c.trim()));
+}
+let pending=null;
+$('csvUp').onclick=()=>$('csvFile').click();
+$('csvFile').onchange=async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+  if(f.size>1e6){ toast('That file is too big. Keep it under 300 verses.'); return; }
+  const text=await f.text(); const rows=parseCSV(text); const res=$('csvRes'); res.hidden=false;
+  if(!rows.length){ res.innerHTML='That file looks empty.'; return; }
+  let head=rows[0].map(c=>c.trim().toLowerCase()), ix={ref:0,title:1,body:2};
+  const find=(...ns)=>head.findIndex(h=>ns.some(n=>h.includes(n)));
+  if(find('reference','ref','verse','text','headline','title')>-1&&!/\d/.test(rows[0].join(''))){
+    ix={ref:find('reference','ref'),title:find('headline','title'),body:find('verse','text','scripture')};
+    if(ix.body===ix.ref) ix.body=-1;
+    rows.shift();
+  }
+  const list=[], problems=[];
+  rows.forEach((r,n)=>{ const ref=(r[ix.ref]||'').trim(), title=ix.title>-1?(r[ix.title]||'').trim():'', body=ix.body>-1?(r[ix.body]||'').trim():'';
+    if(!ref){ problems.push(`Row ${n+2}: no reference`); return; } list.push({ref:ref.slice(0,60),title:title.slice(0,60),body:body.replace(/\s+/g,' ').slice(0,700)}); });
+  if(list.length>300){ problems.push(`Only the first 300 verses are used (the file has ${list.length})`); list.length=300; }
+  pending=list; const missing=list.filter(v=>!v.body).length;
+  res.innerHTML=`<div><b>${list.length} verse${list.length==1?'':'s'}</b> found in <b>${esc(f.name)}</b>${missing?`, ${missing} without text (we’ll fill ${missing==1?'it':'them'} in from the World English Bible)`:''}.</div>
+    ${problems.length?`<ul>${problems.slice(0,6).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
+    ${list.length?`<div class="row"><button type="button" class="btn main" data-imp="replace">Replace my verses</button><button type="button" class="btn" data-imp="add">Add to my verses</button><button type="button" class="link" data-imp="cancel">Cancel</button></div>`:''}`;
+};
+async function fillText(v){ const r=await fetch('https://bible-api.com/'+encodeURIComponent(v.ref)+'?translation=web'); if(r.status===429) throw new Error('busy'); const j=await r.json().catch(()=>({})); if(!r.ok||!j.text) return false; v.body=j.text.replace(/\s+/g,' ').trim().slice(0,700); if(j.reference) v.ref=j.reference.slice(0,60); return true; }
+$('csvRes').addEventListener('click',async e=>{ const b=e.target.closest('[data-imp]'); if(!b||!pending) return; const how=b.dataset.imp, res=$('csvRes');
+  if(how==='cancel'){ pending=null; res.hidden=true; return; }
+  res.querySelectorAll('button').forEach(x=>x.disabled=true);
+  const todo=pending.filter(v=>!v.body), notFound=[]; let busy=false;
+  for(let i=0;i<todo.length;i++){ res.firstElementChild.innerHTML=`Filling in verse text… ${i+1} of ${todo.length}`;
+    try{ if(!(await fillText(todo[i]))) notFound.push(todo[i].ref); }catch(err){ busy=true; await new Promise(r=>setTimeout(r,8000)); try{ if(!(await fillText(todo[i]))) notFound.push(todo[i].ref); }catch(e2){ notFound.push(todo[i].ref); } } }
+  const good=pending.filter(v=>v.body);
+  const base=how==='add'?verses.filter(v=>v.ref&&v.body):[];
+  const key=v=>v.ref.toLowerCase().replace(/\s+/g,'').replace(/^psalms/,'psalm'), seen=new Set(base.map(key)), fresh=good.filter(v=>{ const k=key(v); if(seen.has(k)) return false; seen.add(k); return true; });
+  try{ const d=await call('/verses',{verses:base.concat(fresh).slice(0,300)}); verses=d.verses.length?d.verses.map(v=>({...v})):[{ref:'',title:'',body:''}]; renderVerses(); apply(d); preview();
+    if(mode==='ours'){ document.querySelector('input[name=mode][value=both]').click(); }
+    res.innerHTML=`<div><b>${fresh.length} verse${fresh.length==1?'':'s'} ${how==='add'?'added':'saved'}.</b>${good.length>fresh.length?` ${good.length-fresh.length} already on your list.`:''} You now have ${d.verses.length} in your list.</div>${notFound.length?`<ul><li>Couldn’t find: ${notFound.slice(0,10).map(esc).join(', ')}${notFound.length>10?'…':''}. Check the reference, or paste the text into the file and upload again.</li></ul>`:''}`;
+  }catch(err){ res.innerHTML=esc(err.message); }
+  pending=null; });
 (token?load(true).catch(showOut):Promise.resolve(showOut()));
 </script>
 </body>

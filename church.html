@@ -45,6 +45,15 @@ h1 i{font-style:italic}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:0;border-radius:28px;font:500 16px "PC Sans",sans-serif;cursor:pointer;text-decoration:none}
 .btn.main{background:linear-gradient(120deg,#1d1a2e 0%,#3b2f7a 60%,#7f6cf0 100%);color:#fff;box-shadow:0 14px 30px -14px rgba(91,71,214,.7)}
 .btn.alt{background:rgba(255,255,255,.92);color:#1d1a2e;box-shadow:0 0 0 1px rgba(40,30,80,.1)}
+.btn.story{background:linear-gradient(120deg,#f58529 0%,#dd2a7b 45%,#8134af 75%,#515bd4 100%);color:#fff;box-shadow:0 14px 30px -14px rgba(221,42,123,.6)}
+.sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:rgba(12,10,24,.6);padding:16px}
+.sheet.on{display:flex}
+.sheet .in{width:100%;max-width:420px;max-height:100%;overflow:auto;background:#fff;color:#1d1a2e;border-radius:28px;padding:18px;display:grid;gap:12px}
+.sheet img{width:62%;margin:0 auto;border-radius:16px;box-shadow:0 20px 40px -20px rgba(0,0,0,.5);display:block}
+.sheet h2{font-weight:400;font-size:30px;letter-spacing:-.04em;line-height:1;margin:4px 0 0;text-transform:lowercase}.sheet h2 i{font-style:italic}
+.sheet ol{margin:0;padding-left:20px;font-size:15px;line-height:1.5;color:#4a4560}
+.sheet .x{justify-self:center;background:none;border:0;color:#6f6a85;font:400 15px "PC Sans";min-height:44px;cursor:pointer}
+@media (min-width:700px){.sheet{align-items:center}}
 .again{background:none;border:0;color:inherit;opacity:.75;font:400 15px "PC Sans";text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px}
 .hint{text-align:center;font-size:13px;opacity:.7;margin:10px 0 0}
 footer{margin-top:auto;padding-top:30px;text-align:center;font-size:13px;opacity:.75}
@@ -65,7 +74,11 @@ const API='https://mncxfwbucxhalwjklzgl.supabase.co/functions/v1/promisecard-chu
 const slug=location.pathname.replace(/^\/+|\/+$/g,'').toLowerCase();
 const main=document.getElementById('main');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const hit=kind=>{ try{ fetch(API+'/hit',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({slug,kind}),keepalive:true}).catch(()=>{}); }catch(e){} };
+// an anonymous id for this phone, so a church sees how many people (not page loads) it reached
+const VID=(()=>{ try{ let v=localStorage.getItem('promisecard.cvid'); if(!v){ v=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,20); localStorage.setItem('promisecard.cvid',v); } return v; }catch(e){ return null; } })();
+const SRC=new URLSearchParams(location.search).get('qr')?'qr':null;
+if(location.search) history.replaceState(null,'',location.pathname);
+const hit=kind=>{ try{ fetch(API+'/hit',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({slug,kind,vid:VID,src:kind==='visit'?SRC:null}),keepalive:true}).catch(()=>{}); }catch(e){} };
 const KEY='promisecard.church.'+slug;
 let C=null, pool=[], cur=null, imgs={bg:null,logo:null,soft:null};
 
@@ -100,7 +113,8 @@ function render(){
   <div class="stage"><div class="card" id="card"><canvas class="back" id="cBack" aria-hidden="true"></canvas><canvas class="front" id="cFront" role="img" aria-label="Your promise card"></canvas></div></div>
   <div id="pullWrap"><div class="pull" id="pull" role="button" tabindex="0" aria-label="Slide to reveal your promise"><span class="fill"></span><span class="txt">slide to reveal your promise</span><span class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div><p class="hint">or tap it</p></div>
   <div class="acts" id="acts">
-    <button class="btn main" id="save"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Save my promise</button>
+    <button class="btn story" id="story"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Add to your story</button>
+    <button class="btn alt" id="save"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Save image</button>
     <a class="btn alt" href="/">Explore 100 promises on promisecard.co</a>
     <button class="again" id="again">draw a different promise</button>
   </div>
@@ -111,9 +125,12 @@ function render(){
   if(kept && kept.ref){ cur=kept; paintFront(); document.getElementById('card').classList.add('on'); showActs(); }
   setupPull();
   document.getElementById('again').onclick=()=>{ const c=document.getElementById('card'); c.classList.remove('on'); document.getElementById('acts').classList.remove('on'); document.getElementById('pullWrap').hidden=false; try{ localStorage.removeItem(KEY); }catch(e){} };
-  document.getElementById('save').onclick=saveImage;
+  document.getElementById('save').onclick=()=>saveImage(false);
+  document.getElementById('story').onclick=()=>saveImage(true);
 }
-function paintFront(){ ChurchCard.cardCanvas(document.getElementById('cFront'),{bg:imgs.bg,logo:imgs.logo,soft:imgs.soft,side:'front',title:cur.title,body:cur.body,ref:cur.ref},Math.min(2,window.devicePixelRatio||1)*0.8); }
+let storyBlob=null, storyFor=null;
+async function prepStory(){ const want=cur; storyBlob=null; try{ const cv=await ChurchCard.story({bg:imgs.bg,logo:imgs.logo,soft:imgs.soft,title:cur.title,body:cur.body,ref:cur.ref,year:C.year,url:'promisecard.co/'+C.slug}); const b=await new Promise(r=>cv.toBlob(r,'image/png')); if(want===cur){ storyBlob=b; storyFor=cur; } }catch(e){} }
+function paintFront(){ prepStory(); ChurchCard.cardCanvas(document.getElementById('cFront'),{bg:imgs.bg,logo:imgs.logo,soft:imgs.soft,side:'front',title:cur.title,body:cur.body,ref:cur.ref},Math.min(2,window.devicePixelRatio||1)*0.8); }
 function showActs(){ document.getElementById('pullWrap').hidden=true; document.getElementById('acts').classList.add('on'); }
 function reveal(){
   let pick; do{ pick=pool[Math.floor(Math.random()*pool.length)]; }while(pool.length>1 && cur && pick.ref===cur.ref);
@@ -136,17 +153,29 @@ function setupPull(){
   strip.addEventListener('pointercancel',()=>{ sx=null; horiz=false; snap(); });
   strip.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); finish(); } });
 }
-async function saveImage(){
-  const b=document.getElementById('save'); b.disabled=true;
+async function saveImage(toStory){
+  const b=document.getElementById(toStory?'story':'save'); b.disabled=true;
   try{
-    const cv=await ChurchCard.story({bg:imgs.bg,logo:imgs.logo,soft:imgs.soft,title:cur.title,body:cur.body,ref:cur.ref,year:C.year,url:'promisecard.co/'+C.slug});
-    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
-    const file=new File([blob],`my-promise-${C.year}.png`,{type:'image/png'});
-    hit('save');
-    if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:'My promise for '+C.year}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
-    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name; document.body.appendChild(a); a.click(); a.remove();
+    if(!storyBlob||storyFor!==cur) await prepStory();
+    const file=new File([storyBlob],`my-promise-${C.year}.png`,{type:'image/png'});
+    const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+    if(canShare){
+      try{ await navigator.share({files:[file],title:'My promise for '+C.year,text:toStory?'My promise for '+C.year+' · promisecard.co/'+C.slug:undefined}); hit(toStory?'share':'save'); return; }
+      catch(e){ if(e&&e.name==='AbortError') return; }
+    }
+    const url=URL.createObjectURL(storyBlob), a=document.createElement('a'); a.href=url; a.download=file.name; document.body.appendChild(a); a.click(); a.remove();
+    hit(toStory?'share':'save');
+    if(toStory) showSheet(url);
   }catch(e){ alert('Sorry, the image could not be made on this device.'); }
   finally{ b.disabled=false; }
+}
+// when the phone can't open the share sheet: show the image and how to post it
+function showSheet(url){
+  let s=document.getElementById('sheet');
+  if(!s){ s=document.createElement('div'); s.id='sheet'; s.className='sheet'; s.setAttribute('role','dialog'); s.setAttribute('aria-modal','true'); s.setAttribute('aria-label','Add to your story'); document.body.appendChild(s);
+    s.addEventListener('click',e=>{ if(e.target===s||e.target.closest('.x')) s.classList.remove('on'); }); }
+  s.innerHTML=`<div class="in"><h2>add it to your <i>(story)</i></h2><img src="${url}" alt="Your promise card, story size"><ol><li>The image is saved to your downloads. On a phone, press and hold the picture above and choose <b>Save</b> or <b>Add to Photos</b>.</li><li>Open Instagram, Facebook or WhatsApp and start a new story.</li><li>Pick the image from your photos and share it.</li></ol><button class="x" type="button">Done</button></div>`;
+  s.classList.add('on'); s.querySelector('.x').focus();
 }
 boot();
 </script>
