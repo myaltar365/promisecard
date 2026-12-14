@@ -31,11 +31,29 @@ h2.poster{font-size:34px;margin:0 0 6px}
 .card{background:linear-gradient(165deg,#fff,rgba(255,255,255,.85));border-radius:26px;padding:22px;box-shadow:0 0 0 1px var(--line),0 14px 30px -22px rgba(60,40,110,.4)}
 .grid2{display:grid;gap:16px}
 @media (min-width:900px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
-.steps{display:grid;gap:12px;margin:28px 0}
-@media (min-width:760px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.steps li{list-style:none;padding:20px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--line)}
-.steps b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:500}
-.steps h3{font-weight:400;font-size:24px;letter-spacing:-.03em;margin:12px 0 4px}.steps p{margin:0;color:#4a4560;font-size:15px}
+.land{display:grid;gap:22px;margin-top:8px}
+.land .intro h1{margin-bottom:14px}
+@media (min-width:960px){.land{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:56px;align-items:start}.land .intro{grid-column:1;grid-row:1}.land .auth{grid-column:2;grid-row:1/span 2;position:sticky;top:20px;margin-top:40px}.land .how{grid-column:1;grid-row:2}.land .intro h1{font-size:clamp(52px,5.2vw,76px)}}
+.steps{display:grid;gap:10px;margin:0;padding:0}
+.ex{position:relative;margin:26px 0 0;padding-bottom:8px}
+.ex .exs{display:block;width:86%;height:auto;border-radius:14px;box-shadow:0 24px 50px -28px rgba(40,25,90,.6)}
+.ex .exc{position:absolute;right:0;top:34%;width:52%;height:auto;border-radius:5.2% / 8.2%;transform:rotate(4deg);box-shadow:0 30px 60px -26px rgba(40,25,90,.7)}
+.ex figcaption{margin-top:18%;font-size:13px;color:var(--mute)}
+.ml{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.err:empty{min-height:0;margin:0}
+.status{position:relative;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 16px;margin-bottom:16px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.status .st{flex:1 1 220px;min-width:0;display:grid;gap:2px}
+.status .st b{font-weight:500;font-size:15px}
+.status .st span{font:400 14px "PC Mono",monospace;color:var(--mute);overflow-wrap:anywhere}
+.status .row .btn{min-height:46px;padding:0 18px;font-size:14px}
+.status .err{flex-basis:100%;margin:0}
+#hello{font-size:clamp(40px,8.5vw,96px)}
+@media (min-width:760px){.status{position:sticky;top:10px}}
+@media (max-width:520px){.status .row{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.status .row .btn{width:100%;padding:0 10px}.status #pubBtn{grid-column:1/-1}}
+.foot .link,.foot a{display:inline-flex;align-items:center;min-height:44px}
+.steps li{list-style:none;padding:16px 18px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px var(--line);display:flex;gap:14px;align-items:flex-start}
+.steps b{flex:none;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:500}
+.steps h3{font-weight:500;font-size:19px;letter-spacing:-.02em;margin:3px 0 2px}.steps p{margin:0;color:#4a4560;font-size:15px}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
 .tabs button{flex:1;min-height:44px;border:0;border-radius:22px;background:#f1eff6;color:#4a4560;font:500 15px "PC Sans";cursor:pointer}
 .tabs button.on{background:var(--ink);color:#fff}
@@ -56,7 +74,7 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
 .drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:120px;border-radius:18px;border:1.5px dashed rgba(40,30,80,.22);background:#f8f7fb;cursor:pointer;text-align:center;padding:12px;font-size:14px;color:#4a4560;overflow:hidden}
 .drop img{max-width:100%;max-height:80px;object-fit:contain}
 .drop.has{border-style:solid;background:#fff}
-.drop .rm{position:absolute;top:6px;right:6px;border:0;background:rgba(29,26,46,.75);color:#fff;border-radius:12px;font-size:12px;padding:4px 8px;cursor:pointer}
+.drop .rm{position:absolute;top:6px;right:6px;border:0;background:rgba(29,26,46,.8);color:#fff;border-radius:16px;font-size:13px;min-height:34px;padding:0 12px;cursor:pointer}
 .prev{display:grid;gap:10px;margin-top:6px}
 .prev canvas{width:100%;height:auto;border-radius:5.2% / 8.2%;box-shadow:0 20px 40px -24px rgba(20,10,40,.6);display:block}
 .prev .cap{font:400 12px "PC Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
@@ -116,17 +134,12 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
 
   <!-- signed out: what it is + sign up / log in -->
   <section id="vOut" hidden>
-    <div class="grid2">
-      <div>
+    <div class="land">
+      <div class="intro">
         <h1 class="poster">a promise card<br>for <i>your</i> (church)</h1>
         <p class="lead">Put a QR code on the screen this Sunday. Everyone scans it, slides, and reveals a promise from the Bible for 2027, on a card with your church’s logo and look.</p>
-        <ol class="steps">
-          <li><b>1</b><h3>make it yours</h3><p>Add your logo and a background for the cards.</p></li>
-          <li><b>2</b><h3>choose the verses</h3><p>Use our 100 promises, add your own, or both.</p></li>
-          <li><b>3</b><h3>show the QR</h3><p>Publish, download your 16:9 slide, and put it on the screen.</p></li>
-        </ol>
       </div>
-      <form class="card" id="fAuth">
+      <form class="card auth" id="fAuth">
         <div class="tabs" role="tablist"><button type="button" class="on" data-t="up" role="tab">Create your page</button><button type="button" data-t="in" role="tab">Log in</button></div>
         <div id="nameWrap"><label for="aName">Church name</label><input type="text" id="aName" maxlength="80" autocomplete="organization"></div>
         <label for="aEmail">Email</label><input type="email" id="aEmail" required autocomplete="email">
@@ -134,14 +147,32 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
         <p class="note" id="pwNote">At least 6 characters.</p>
         <div class="err" id="aErr" role="alert"></div>
         <button class="btn main full" id="aBtn">Create our church page</button>
-        <p class="note" style="text-align:center">Free. Forgot your password? Email <a href="mailto:apps@outcastnow.com">apps@outcastnow.com</a></p>
+        <p class="note" style="text-align:center">Free. Forgot your password? Email <a class="ml" href="mailto:apps@outcastnow.com">apps@outcastnow.com</a></p>
       </form>
+      <div class="how">
+        <ol class="steps">
+          <li><b>1</b><div><h3>make it yours</h3><p>Add your logo and a background for the cards.</p></div></li>
+          <li><b>2</b><div><h3>choose the verses</h3><p>Use our 100 promises, add your own, or both.</p></div></li>
+          <li><b>3</b><div><h3>show the QR</h3><p>Publish, download your 16:9 slide, and put it on the screen.</p></div></li>
+        </ol>
+        <figure class="ex">
+          <img class="exs" src="/churches/example-slide.webp" alt="Example 16:9 slide for the screen: Scan to get your promise card for 2027, with a QR code" width="960" height="540" loading="lazy">
+          <img class="exc" src="/churches/example-card.webp" alt="Example promise card with a church logo: I will give you hope and a future, Jeremiah 29:11" width="900" height="568" loading="lazy">
+          <figcaption>An example church: the slide for Sunday, and the card everyone reveals.</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
   <!-- signed in: the dashboard -->
   <section id="vIn" hidden>
     <h1 class="poster" id="hello">your <i>church</i> (page)</h1>
+    <div class="card status" id="statusBar">
+      <span class="dot" id="liveDot"></span>
+      <div class="st"><b id="liveTxt">Not published yet</b><span id="pageUrl"></span></div>
+      <div class="row"><a class="btn" id="openBtn" target="_blank" rel="noopener" hidden>Open page ↗</a><button class="btn" id="copyBtn" hidden>Copy link</button><button class="btn main" id="pubBtn">Publish our page</button></div>
+      <div class="err" id="pErr" role="alert"></div>
+    </div>
     <div class="grid2">
       <div>
         <form class="card" id="fDetails">
@@ -190,11 +221,8 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
         </div>
 
         <div class="card sec pub">
-          <h2 class="poster">4. <i>go</i> (live)</h2>
-          <div class="live"><span class="dot" id="liveDot"></span><span id="liveTxt">Not published yet</span></div>
-          <div class="url" id="pageUrl" hidden></div>
-          <div class="err" id="pErr" role="alert"></div>
-          <div class="row"><button class="btn main" id="pubBtn">Publish our page</button><a class="btn" id="openBtn" target="_blank" rel="noopener" hidden>Open page ↗</a><button class="btn" id="copyBtn" hidden>Copy link</button></div>
+          <h2 class="poster">4. <i>your</i> (qr slide)</h2>
+          <p class="note" id="qrWait">Publish your page (the button at the top) and your 16:9 slide with its QR code appears here, ready to download for Sunday.</p>
           <div class="qrprev" id="qrWrap" hidden>
             <span class="note">Your 16:9 slide for the screen on Sunday:</span>
             <canvas id="slidePv"></canvas>
@@ -252,10 +280,10 @@ function apply(d,fresh){
   if(fresh){ verses=(d.verses||[]).map(v=>({...v})); if(!verses.length) verses=[{ref:'',title:'',body:''}]; renderVerses(); }
   setDrop('upLogo',c.logo_url,'Upload logo','Change logo'); setDrop('upBg',c.bg_url,'Upload card background','Change background');
   $('liveDot').classList.toggle('on',c.published&&!c.blocked);
-  $('liveTxt').textContent=c.blocked?'Paused by promisecard.co. Contact apps@outcastnow.com':c.published?'Live: anyone with the link or QR code can open it':'Not published yet';
+  $('liveTxt').textContent=c.blocked?'Paused by promisecard.co. Contact apps@outcastnow.com':c.published?'Your page is live':'Not published yet: only you can see this';
   $('pubBtn').textContent=c.published?'Unpublish':'Publish our page'; $('pubBtn').classList.toggle('main',!c.published);
   const url=c.slug?`https://promisecard.co/${c.slug}`:'';
-  $('pageUrl').hidden=!c.published; $('pageUrl').textContent=url.replace('https://','');
+  $('pageUrl').textContent=c.slug?(c.published?'':'will be at ')+url.replace('https://',''):'Choose a page address in step 1'; $('qrWait').hidden=!!c.published;
   $('openBtn').hidden=!c.published; $('openBtn').href=url; $('copyBtn').hidden=!c.published; $('qrWrap').hidden=!c.published;
   drawStats(d.stats);
   refreshImages().then(()=>{ preview(); if(c.published) drawSlidePreview(); });
@@ -300,11 +328,12 @@ bindUpload('upLogo','fLogo','logo'); bindUpload('upBg','fBg','bg');
 // verses
 document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',async()=>{ mode=r.value; $('vWrap').hidden=mode==='ours'; preview();
   try{ apply(await call('/save',{name:$('dName').value||P.church.name,year:$('dYear').value,welcome:$('dWelcome').value,mode})); toast('Saved'); }catch(e){ toast(e.message); } }));
+function fitAreas(){ document.querySelectorAll('#vList textarea').forEach(a=>{ a.style.height='auto'; a.style.height=(a.scrollHeight+2)+'px'; }); }
 function renderVerses(){ $('vList').innerHTML=verses.map((v,i)=>`<div class="v" data-i="${i}">
   <div class="vr"><input type="text" placeholder="Reference, e.g. Psalm 23:1" value="${esc(v.ref)}" data-f="ref" aria-label="Verse reference ${i+1}"><button type="button" class="mini" data-fill>Fill text</button><button type="button" class="mini x" data-del aria-label="Remove verse ${i+1}">Remove</button></div>
   <input type="text" placeholder="Headline (optional), e.g. I am your shepherd" value="${esc(v.title)}" data-f="title" maxlength="60" aria-label="Headline ${i+1}">
-  <textarea placeholder="Verse text" data-f="body" maxlength="700" aria-label="Verse text ${i+1}">${esc(v.body)}</textarea></div>`).join(''); }
-$('vList').addEventListener('input',e=>{ const f=e.target.dataset.f, i=+e.target.closest('.v').dataset.i; if(f){ verses[i][f]=e.target.value; if(i===0||f==='body') preview(); } });
+  <textarea placeholder="Verse text" data-f="body" maxlength="700" aria-label="Verse text ${i+1}">${esc(v.body)}</textarea></div>`).join(''); requestAnimationFrame(fitAreas); }
+$('vList').addEventListener('input',e=>{ if(e.target.tagName==='TEXTAREA'){ e.target.style.height='auto'; e.target.style.height=(e.target.scrollHeight+2)+'px'; } const f=e.target.dataset.f, i=+e.target.closest('.v').dataset.i; if(f){ verses[i][f]=e.target.value; if(i===0||f==='body') preview(); } });
 $('vList').addEventListener('click',async e=>{ const row=e.target.closest('.v'); if(!row) return; const i=+row.dataset.i;
   if(e.target.closest('[data-del]')){ verses.splice(i,1); if(!verses.length) verses.push({ref:'',title:'',body:''}); renderVerses(); preview(); }
   if(e.target.closest('[data-fill]')){ const ref=verses[i].ref.trim(); if(!ref){ toast('Type a reference first'); return; } const b=e.target; b.textContent='…';
