@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f2f6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Your promise card · promisecard.co</title>
+<meta name="description" content="Slide to reveal a promise from the Bible, just for you.">
+<meta property="og:image" content="https://promisecard.co/og.jpg">
+<style>
+@font-face{font-family:"PC Sans";src:url(/fonts/gsans-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"PC Sans";src:url(/fonts/gsans-400i.woff2) format("woff2");font-weight:400;font-style:italic}
+@font-face{font-family:"PC Sans";src:url(/fonts/gsans-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:"PC Serif";src:url(/fonts/goudy-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"PC Serif";src:url(/fonts/goudy-400i.woff2) format("woff2");font-weight:400;font-style:italic}
+@font-face{font-family:"PC Mono";src:url(/fonts/incon-400.woff2) format("woff2");font-weight:400}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.45 "PC Sans",system-ui,sans-serif;color:#1d1a2e;background:#f3f2f6;overflow-x:hidden}
+.bgx{position:fixed;inset:0;z-index:0;background:radial-gradient(70% 40% at 0% 0%,rgba(255,170,200,.45),transparent 70%),radial-gradient(70% 40% at 100% 10%,rgba(150,205,255,.45),transparent 70%),#f3f2f6}
+.bgx img{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(24px) saturate(1.1);opacity:.9}
+.bgx.img::after{content:"";position:absolute;inset:0;background:rgba(12,10,24,.55)}
+body.dark{color:#fff}
+main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 18px max(30px,env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px}
+header img{max-height:56px;max-width:140px;object-fit:contain}
+header .nm{font-size:16px;font-weight:500;line-height:1.2}
+header .nm small{display:block;font:400 12px "PC Mono",monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-top:3px}
+h1{font-weight:400;font-size:clamp(46px,13vw,72px);letter-spacing:-.05em;line-height:.9;text-transform:lowercase;margin:34px 0 10px}
+h1 i{font-style:italic}
+.welcome{margin:0 0 6px;font:400 18px/1.45 "PC Serif",Georgia,serif;opacity:.85}
+.stage{perspective:1600px;margin:26px 0 18px}
+.card{position:relative;width:100%;aspect-ratio:1200/757;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.3,1.25,.4,1)}
+.card.on{transform:rotateY(180deg)}
+.card canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:5.2% / 8.2%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 30px 60px -30px rgba(20,10,40,.55)}
+.card .front{transform:rotateY(180deg)}
+.pull{--x:0px;--p:0;position:relative;height:68px;border-radius:34px;overflow:hidden;background:rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(40,30,80,.08),0 14px 30px -18px rgba(20,10,40,.5);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.pull .fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--x) + 68px);border-radius:34px;background:linear-gradient(90deg,#ffb3cf,#ffc79a 60%,#ffe39a);opacity:calc(.35 + var(--p)*.65)}
+.pull .txt{position:absolute;inset:0;display:grid;place-items:center;padding-left:44px;font-weight:500;color:#4a4560;opacity:calc(1 - var(--p)*1.6)}
+.pull .knob{position:absolute;left:6px;top:6px;width:56px;height:56px;border-radius:50%;background:#1d1a2e;color:#fff;display:grid;place-items:center;transform:translateX(var(--x));pointer-events:none}
+.pull.ease .knob,.pull.ease .fill{transition:transform .5s cubic-bezier(.2,.9,.25,1),width .5s cubic-bezier(.2,.9,.25,1)}
+.acts{display:none;flex-direction:column;gap:10px}
+.acts.on{display:flex}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:0;border-radius:28px;font:500 16px "PC Sans",sans-serif;cursor:pointer;text-decoration:none}
+.btn.main{background:linear-gradient(120deg,#1d1a2e 0%,#3b2f7a 60%,#7f6cf0 100%);color:#fff;box-shadow:0 14px 30px -14px rgba(91,71,214,.7)}
+.btn.alt{background:rgba(255,255,255,.92);color:#1d1a2e;box-shadow:0 0 0 1px rgba(40,30,80,.1)}
+.again{background:none;border:0;color:inherit;opacity:.75;font:400 15px "PC Sans";text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px}
+.hint{text-align:center;font-size:13px;opacity:.7;margin:10px 0 0}
+footer{margin-top:auto;padding-top:30px;text-align:center;font-size:13px;opacity:.75}
+footer a{color:inherit}
+.nf{margin:auto 0;text-align:center}
+.nf h1{margin-top:0}
+.load{margin:auto;opacity:.6}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="bgx" id="bgx"></div>
+<main id="main"><p class="load">Opening…</p></main>
+<script src="/js/qrcode.js"></script>
+<script src="/js/church-card.js"></script>
+<script>
+const API='https://mncxfwbucxhalwjklzgl.supabase.co/functions/v1/promisecard-church';
+const slug=location.pathname.replace(/^\/+|\/+$/g,'').toLowerCase();
+const main=document.getElementById('main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hit=kind=>{ try{ fetch(API+'/hit',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({slug,kind}),keepalive:true}).catch(()=>{}); }catch(e){} };
+const KEY='promisecard.church.'+slug;
+let C=null, pool=[], cur=null, imgs={bg:null,logo:null,soft:null};
+
+function notFound(){
+  document.title='Page not found · promisecard.co';
+  main.innerHTML=`<div class="nf"><h1>page <i>not</i> (found)</h1><p class="welcome">This church page doesn’t exist yet, or has been taken down.</p><p><a class="btn main" href="/">Draw a promise at promisecard.co</a></p></div>`;
+}
+async function boot(){
+  if(!/^[a-z0-9-]{2,40}$/.test(slug)) return notFound();
+  let r; try{ r=await fetch(API+'/page/'+slug); }catch(e){ main.innerHTML='<p class="load">Couldn’t connect. Check your internet and refresh.</p>'; return; }
+  if(!r.ok) return notFound();
+  C=await r.json();
+  document.title=`${C.name} · your promise for ${C.year}`;
+  // the pool of promises: the church's own verses, our 100, or both
+  const own=(C.verses||[]).map(v=>({title:v.title,body:v.body,ref:v.ref}));
+  let ours=[];
+  if(C.mode!=='custom'){ try{ const cards=await (await fetch('/cards.json')).json(); ours=cards.map(c=>({title:c.title,body:c.p,ref:c.pr})); }catch(e){} }
+  pool=C.mode==='custom'?own:C.mode==='both'?own.concat(ours):ours;
+  if(!pool.length) pool=own.length?own:ours;
+  [imgs.bg,imgs.logo,imgs.soft]=await Promise.all([ChurchCard.loadImg(C.bg),ChurchCard.loadImg(C.logo),C.bg?null:ChurchCard.loadImg('/soft/dusk-l.webp')]);
+  if(C.bg){ const bx=document.getElementById('bgx'); bx.classList.add('img'); bx.innerHTML=`<img src="${esc(C.bg)}" alt="">`; document.body.classList.add('dark'); document.querySelector('meta[name=theme-color]').content='#1d1a2e'; }
+  await ChurchCard.fontsReady();
+  render();
+  hit('visit');
+}
+function render(){
+  const yr=esc(C.year||'2027');
+  main.innerHTML=`
+  <header>${C.logo?`<img src="${esc(C.logo)}" alt="${esc(C.name)}">`:''}<div class="nm">${esc(C.name)}<small>promisecard.co/${esc(C.slug)}</small></div></header>
+  <h1>your promise<br>for <i>(${yr})</i></h1>
+  ${C.welcome?`<p class="welcome">${esc(C.welcome)}</p>`:''}
+  <div class="stage"><div class="card" id="card"><canvas class="back" id="cBack" aria-hidden="true"></canvas><canvas class="front" id="cFront" role="img" aria-label="Your promise card"></canvas></div></div>
+  <div id="pullWrap"><div class="pull" id="pull" role="button" tabindex="0" aria-label="Slide to reveal your promise"><span class="fill"></span><span class="txt">slide to reveal your promise</span><span class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div><p class="hint">or tap it</p></div>
+  <div class="acts" id="acts">
+    <button class="btn main" id="save"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Save my promise</button>
+    <a class="btn alt" href="/">Explore 100 promises on promisecard.co</a>
+    <button class="again" id="again">draw a different promise</button>
+  </div>
+  <footer>Scripture from the World English Bible unless your church chose its own. <a href="/">promisecard.co</a></footer>`;
+  const back=document.getElementById('cBack'), dpr=Math.min(2,window.devicePixelRatio||1);
+  ChurchCard.cardCanvas(back,{bg:imgs.bg,logo:imgs.logo,soft:imgs.soft,side:'back',year:C.year,name:C.name},dpr*0.6);
+  const kept=(()=>{ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } })();
+  if(kept && kept.ref){ cur=kept; paintFront(); document.getElementById('card').classList.add('on'); showActs(); }
+  setupPull();
+  document.getElementById('again').onclick=()=>{ const c=document.getElementById('card'); c.classList.remove('on'); document.getElementById('acts').classList.remove('on'); document.getElementById('pullWrap').hidden=false; try{ localStorage.removeItem(KEY); }catch(e){} };
+  document.getElementById('save').onclick=saveImage;
+}
+function paintFront(){ ChurchCard.cardCanvas(document.getElementById('cFront'),{bg:imgs.bg,logo:imgs.logo,soft:imgs.soft,side:'front',title:cur.title,body:cur.body,ref:cur.ref},Math.min(2,window.devicePixelRatio||1)*0.8); }
+function showActs(){ document.getElementById('pullWrap').hidden=true; document.getElementById('acts').classList.add('on'); }
+function reveal(){
+  let pick; do{ pick=pool[Math.floor(Math.random()*pool.length)]; }while(pool.length>1 && cur && pick.ref===cur.ref);
+  cur=pick; paintFront();
+  try{ localStorage.setItem(KEY,JSON.stringify(cur)); }catch(e){}
+  try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){}
+  document.getElementById('card').classList.add('on'); hit('draw');
+  setTimeout(showActs,700);
+}
+function setupPull(){
+  const strip=document.getElementById('pull'); let sx=null, sy=0, x=0, max=0, busy=false, pid=null, horiz=false;
+  const set=v=>{ x=v; strip.style.setProperty('--x',v+'px'); strip.style.setProperty('--p',(max?v/max:0).toFixed(3)); };
+  const snap=()=>{ strip.classList.add('ease'); set(0); setTimeout(()=>strip.classList.remove('ease'),520); };
+  const finish=()=>{ if(busy) return; busy=true; sx=null; max=strip.clientWidth-68; strip.classList.add('ease'); set(max); setTimeout(()=>{ reveal(); setTimeout(()=>{ set(0); strip.classList.remove('ease'); busy=false; },600); },300); };
+  strip.addEventListener('pointerdown',e=>{ if(busy) return; sx=e.clientX; sy=e.clientY; horiz=false; pid=e.pointerId; max=strip.clientWidth-68; strip.classList.remove('ease'); });
+  strip.addEventListener('pointermove',e=>{ if(sx==null||e.pointerId!==pid) return; const dx=e.clientX-sx, dy=e.clientY-sy;
+    if(!horiz){ if(Math.abs(dx)<6) return; if(Math.abs(dy)>Math.abs(dx)){ sx=null; return; } horiz=true; try{ strip.setPointerCapture(pid); }catch(_){} }
+    set(Math.max(0,Math.min(max,dx))); if(x>=max-2) finish(); });
+  strip.addEventListener('pointerup',e=>{ if(sx==null||e.pointerId!==pid) return; const moved=horiz; sx=null; horiz=false; if(!moved) return finish(); if(x>max*.55) finish(); else snap(); });
+  strip.addEventListener('pointercancel',()=>{ sx=null; horiz=false; snap(); });
+  strip.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); finish(); } });
+}
+async function saveImage(){
+  const b=document.getElementById('save'); b.disabled=true;
+  try{
+    const cv=await ChurchCard.story({bg:imgs.bg,logo:imgs.logo,soft:imgs.soft,title:cur.title,body:cur.body,ref:cur.ref,year:C.year,url:'promisecard.co/'+C.slug});
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    const file=new File([blob],`my-promise-${C.year}.png`,{type:'image/png'});
+    hit('save');
+    if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:'My promise for '+C.year}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name; document.body.appendChild(a); a.click(); a.remove();
+  }catch(e){ alert('Sorry, the image could not be made on this device.'); }
+  finally{ b.disabled=false; }
+}
+boot();
+</script>
+</body>
+</html>

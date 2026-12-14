@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f2f6">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Promise Card for churches · promisecard.co</title>
+<meta name="description" content="Give your church its own promise card page: your logo, your background, a QR code for Sunday.">
+<meta property="og:title" content="Promise Card for churches">
+<meta property="og:description" content="Your logo, your background, a QR code for Sunday. Everyone scans and reveals a promise from the Bible.">
+<meta property="og:image" content="https://promisecard.co/og.jpg">
+<style>
+@font-face{font-family:"PC Sans";src:url(/fonts/gsans-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"PC Sans";src:url(/fonts/gsans-400i.woff2) format("woff2");font-weight:400;font-style:italic}
+@font-face{font-family:"PC Sans";src:url(/fonts/gsans-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:"PC Serif";src:url(/fonts/goudy-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"PC Serif";src:url(/fonts/goudy-400i.woff2) format("woff2");font-weight:400;font-style:italic}
+@font-face{font-family:"PC Mono";src:url(/fonts/incon-400.woff2) format("woff2");font-weight:400}
+:root{--ink:#1d1a2e;--mute:#6f6a85;--line:rgba(40,30,80,.09)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.45 "PC Sans",system-ui,sans-serif;background:radial-gradient(70% 40% at 0% 0%,rgba(255,170,200,.3),transparent 70%),radial-gradient(70% 40% at 100% 10%,rgba(150,205,255,.3),transparent 70%),#f3f2f6;background-attachment:fixed;min-height:100vh}
+main{max-width:1080px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.logo{font-size:20px;letter-spacing:-.03em;color:var(--ink);text-decoration:none}.logo i{font-style:italic}
+.link{background:none;border:0;color:var(--mute);font:400 14px "PC Sans";cursor:pointer;min-height:40px;padding:0 6px}
+.poster{font-weight:400;letter-spacing:-.05em;line-height:.9;text-transform:lowercase}.poster i{font-style:italic}
+h1.poster{font-size:clamp(50px,10vw,96px);margin:28px 0 16px}
+h2.poster{font-size:34px;margin:0 0 6px}
+.lead{font:400 20px/1.5 "PC Serif",Georgia,serif;color:#3b3654;max-width:34em;margin:0}
+.card{background:linear-gradient(165deg,#fff,rgba(255,255,255,.85));border-radius:26px;padding:22px;box-shadow:0 0 0 1px var(--line),0 14px 30px -22px rgba(60,40,110,.4)}
+.grid2{display:grid;gap:16px}
+@media (min-width:900px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.steps{display:grid;gap:12px;margin:28px 0}
+@media (min-width:760px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.steps li{list-style:none;padding:20px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.steps b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:500}
+.steps h3{font-weight:400;font-size:24px;letter-spacing:-.03em;margin:12px 0 4px}.steps p{margin:0;color:#4a4560;font-size:15px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:22px;background:#f1eff6;color:#4a4560;font:500 15px "PC Sans";cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff}
+label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
+input[type=text],input[type=email],input[type=password],textarea,select{width:100%;min-height:50px;border-radius:14px;border:1px solid rgba(40,30,80,.14);background:#f8f7fb;color:var(--ink);font:16px "PC Sans",sans-serif;padding:0 14px}
+textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Serif",Georgia,serif}
+.addr{display:flex;align-items:center;border-radius:14px;border:1px solid rgba(40,30,80,.14);background:#f8f7fb;overflow:hidden}
+.addr span{flex:none;padding:0 2px 0 14px;color:var(--mute);white-space:nowrap}
+.addr input{border:0;background:none;padding-left:0}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0;min-height:18px}.note.bad{color:#c0284a}.note.ok{color:#1f8a55}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border:0;border-radius:26px;font:500 15px "PC Sans",sans-serif;cursor:pointer;text-decoration:none;background:#fff;color:var(--ink);box-shadow:0 0 0 1px rgba(40,30,80,.12)}
+.btn.main{background:linear-gradient(120deg,#1d1a2e 0%,#3b2f7a 60%,#7f6cf0 100%);color:#fff;box-shadow:0 14px 30px -14px rgba(91,71,214,.7)}
+.btn.full{width:100%;margin-top:16px}
+.btn:disabled{opacity:.55;cursor:default}
+.err{color:#c0284a;font-size:14px;min-height:20px;margin-top:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:120px;border-radius:18px;border:1.5px dashed rgba(40,30,80,.22);background:#f8f7fb;cursor:pointer;text-align:center;padding:12px;font-size:14px;color:#4a4560;overflow:hidden}
+.drop img{max-width:100%;max-height:80px;object-fit:contain}
+.drop.has{border-style:solid;background:#fff}
+.drop .rm{position:absolute;top:6px;right:6px;border:0;background:rgba(29,26,46,.75);color:#fff;border-radius:12px;font-size:12px;padding:4px 8px;cursor:pointer}
+.prev{display:grid;gap:10px;margin-top:6px}
+.prev canvas{width:100%;height:auto;border-radius:5.2% / 8.2%;box-shadow:0 20px 40px -24px rgba(20,10,40,.6);display:block}
+.prev .cap{font:400 12px "PC Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.modes{display:grid;gap:8px;margin-top:10px}
+.modes label{display:flex;gap:12px;align-items:flex-start;margin:0;padding:14px;border-radius:16px;background:#f8f7fb;color:var(--ink);font-size:15px;cursor:pointer;box-shadow:inset 0 0 0 1px transparent}
+.modes input{margin-top:3px;accent-color:#1d1a2e;width:18px;height:18px}
+.modes small{display:block;color:var(--mute);font-size:13px}
+.modes label:has(input:checked){background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
+.vlist{display:grid;gap:10px;margin-top:12px}
+.v{padding:14px;border-radius:16px;background:#f8f7fb;display:grid;gap:8px}
+.v .vr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.v input,.v textarea{min-height:44px;background:#fff}
+.v textarea{min-height:70px}
+.mini{min-height:44px;padding:0 14px;border-radius:22px;border:0;background:#fff;box-shadow:0 0 0 1px rgba(40,30,80,.12);font:500 13px "PC Sans";cursor:pointer;color:var(--ink);white-space:nowrap}
+.mini.x{color:#c0284a}
+.pub{display:grid;gap:14px}
+.live{display:flex;align-items:center;gap:10px;font-weight:500}
+.dot{width:10px;height:10px;border-radius:50%;background:#bdb8cc}.dot.on{background:#2fbf71;box-shadow:0 0 0 4px rgba(47,191,113,.18)}
+.url{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;background:#f8f7fb;font:500 16px "PC Mono",monospace;word-break:break-all}
+.qrprev{display:grid;gap:10px}
+.qrprev canvas{width:100%;height:auto;border-radius:14px;box-shadow:0 0 0 1px var(--line);display:block}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{padding:14px;border-radius:16px;background:#f8f7fb}.stats span{display:block;font-size:12px;color:var(--mute)}.stats b{display:block;font-weight:400;font-size:34px;letter-spacing:-.04em;line-height:1;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:24px;font-size:14px;transition:transform .35s;visibility:hidden;z-index:9}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+[hidden]{display:none!important}
+.sec{margin-top:16px}
+.foot{margin-top:40px;text-align:center;color:var(--mute);font-size:13px}.foot a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="logo" href="/">promise<i>card</i>.co</a><button class="link" id="logout" hidden>Log out</button></div>
+
+  <!-- signed out: what it is + sign up / log in -->
+  <section id="vOut" hidden>
+    <div class="grid2">
+      <div>
+        <h1 class="poster">a promise card<br>for <i>your</i> (church)</h1>
+        <p class="lead">Put a QR code on the screen this Sunday. Everyone scans it, slides, and reveals a promise from the Bible for 2027, on a card with your church’s logo and look.</p>
+        <ol class="steps">
+          <li><b>1</b><h3>make it yours</h3><p>Add your logo and a background for the cards.</p></li>
+          <li><b>2</b><h3>choose the verses</h3><p>Use our 100 promises, add your own, or both.</p></li>
+          <li><b>3</b><h3>show the QR</h3><p>Publish, download your 16:9 slide, and put it on the screen.</p></li>
+        </ol>
+      </div>
+      <form class="card" id="fAuth">
+        <div class="tabs" role="tablist"><button type="button" class="on" data-t="up" role="tab">Create your page</button><button type="button" data-t="in" role="tab">Log in</button></div>
+        <div id="nameWrap"><label for="aName">Church name</label><input type="text" id="aName" maxlength="80" autocomplete="organization"></div>
+        <label for="aEmail">Email</label><input type="email" id="aEmail" required autocomplete="email">
+        <label for="aPw">Password</label><input type="password" id="aPw" required minlength="6" autocomplete="new-password">
+        <p class="note" id="pwNote">At least 6 characters.</p>
+        <div class="err" id="aErr" role="alert"></div>
+        <button class="btn main full" id="aBtn">Create our church page</button>
+        <p class="note" style="text-align:center">Free. Forgot your password? Email <a href="mailto:apps@outcastnow.com">apps@outcastnow.com</a></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- signed in: the dashboard -->
+  <section id="vIn" hidden>
+    <h1 class="poster" id="hello">your <i>church</i> (page)</h1>
+    <div class="grid2">
+      <div>
+        <form class="card" id="fDetails">
+          <h2 class="poster">1. <i>your</i> (details)</h2>
+          <label for="dName">Church name</label><input type="text" id="dName" maxlength="80" required>
+          <label for="dSlug">Page address</label>
+          <div class="addr"><span>promisecard.co/</span><input type="text" id="dSlug" maxlength="40" autocapitalize="none" spellcheck="false" placeholder="your-church"></div>
+          <p class="note" id="slugNote"></p>
+          <label for="dYear">Year on the cards</label><input type="text" id="dYear" maxlength="12" value="2027">
+          <label for="dWelcome">Welcome line <span style="font-weight:400">(optional)</span></label><input type="text" id="dWelcome" maxlength="160" placeholder="e.g. We’re praying this promise over you this year.">
+          <div class="err" id="dErr" role="alert"></div>
+          <button class="btn main full" id="dSave">Save details</button>
+        </form>
+
+        <div class="card sec">
+          <h2 class="poster">2. <i>your</i> (look)</h2>
+          <p class="note">Your logo appears in the top-right corner of every card. The background fills the card and the page.</p>
+          <div class="up">
+            <div class="drop" id="upLogo" role="button" tabindex="0"><span>Upload logo</span><small class="note">PNG with transparent background works best</small></div>
+            <div class="drop" id="upBg" role="button" tabindex="0"><span>Upload card background</span><small class="note">A photo or pattern, landscape</small></div>
+          </div>
+          <input type="file" id="fLogo" accept="image/png,image/jpeg,image/webp" hidden><input type="file" id="fBg" accept="image/png,image/jpeg,image/webp" hidden>
+          <div class="prev"><span class="cap">preview · the card people reveal</span><canvas id="pvFront"></canvas><span class="cap">before they slide</span><canvas id="pvBack"></canvas></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2 class="poster">3. <i>the</i> (verses)</h2>
+          <div class="modes" id="modes">
+            <label><input type="radio" name="mode" value="ours"><span>Our 100 promises<small>Every card is one of the 100 promises on promisecard.co.</small></span></label>
+            <label><input type="radio" name="mode" value="both"><span>Our 100 promises + your verses<small>Your verses are added to the mix.</small></span></label>
+            <label><input type="radio" name="mode" value="custom"><span>Only your verses<small>People only get the verses you add below.</small></span></label>
+          </div>
+          <div id="vWrap">
+            <div class="vlist" id="vList"></div>
+            <div class="row" style="margin-top:10px"><button type="button" class="btn" id="vAdd">+ Add a verse</button><button type="button" class="btn main" id="vSave">Save verses</button></div>
+            <p class="note">Type a reference like <b>Psalm 23:1</b> and tap “Fill text” to bring in the World English Bible text, or paste your own translation. The headline is optional, like “I am your shepherd”.</p>
+          </div>
+        </div>
+
+        <div class="card sec pub">
+          <h2 class="poster">4. <i>go</i> (live)</h2>
+          <div class="live"><span class="dot" id="liveDot"></span><span id="liveTxt">Not published yet</span></div>
+          <div class="url" id="pageUrl" hidden></div>
+          <div class="err" id="pErr" role="alert"></div>
+          <div class="row"><button class="btn main" id="pubBtn">Publish our page</button><a class="btn" id="openBtn" target="_blank" rel="noopener" hidden>Open page ↗</a><button class="btn" id="copyBtn" hidden>Copy link</button></div>
+          <div class="qrprev" id="qrWrap" hidden>
+            <span class="note">Your 16:9 slide for the screen on Sunday:</span>
+            <canvas id="slidePv"></canvas>
+            <div class="row"><button class="btn main" id="dlSlide">Download 16:9 slide</button><button class="btn" id="dlQr">Download QR code only</button></div>
+          </div>
+          <div class="stats"><div><span>Page opened</span><b id="sVisit">0</b></div><div><span>Cards revealed</span><b id="sDraw">0</b></div><div><span>Cards saved</span><b id="sSave">0</b></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="foot">Need help or a password reset? <a href="mailto:apps@outcastnow.com">apps@outcastnow.com</a> · <button class="link" id="chPw" style="min-height:0">Change password</button></p>
+  </section>
+  <div class="toast" id="toast" role="status"></div>
+</main>
+<script src="/js/qrcode.js"></script>
+<script src="/js/church-card.js"></script>
+<script>
+const API='https://mncxfwbucxhalwjklzgl.supabase.co/functions/v1/promisecard-church';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token=localStorage.getItem('pcchurch')||'', P=null, verses=[], mode='ours', signup=true, imgs={};
+const toast=m=>{ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2600); };
+async function call(path,body,method){
+  const r=await fetch(API+path,{method:method||(body?'POST':'GET'),headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({error:'Something went wrong. Try again.'}));
+  if(r.status===401&&token){ token=''; localStorage.removeItem('pcchurch'); showOut(); }
+  if(!r.ok) throw new Error(d.error||'Something went wrong.'); return d;
+}
+const slugify=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+/* ---------- signed out ---------- */
+function showOut(){ $('vIn').hidden=true; $('vOut').hidden=false; $('logout').hidden=true; }
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ signup=b.dataset.t==='up'; document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b)); $('nameWrap').hidden=!signup; $('aBtn').textContent=signup?'Create our church page':'Log in'; $('aPw').autocomplete=signup?'new-password':'current-password'; $('pwNote').hidden=!signup; $('aErr').textContent=''; });
+$('fAuth').onsubmit=async e=>{ e.preventDefault(); $('aErr').textContent=''; $('aBtn').disabled=true;
+  try{ const d=await call(signup?'/signup':'/login',{email:$('aEmail').value,password:$('aPw').value,name:$('aName').value}); token=d.token; localStorage.setItem('pcchurch',token); $('aPw').value=''; await load(true); }
+  catch(err){ $('aErr').textContent=err.message; } finally{ $('aBtn').disabled=false; } };
+$('logout').onclick=()=>{ token=''; localStorage.removeItem('pcchurch'); showOut(); };
+/* ---------- signed in ---------- */
+async function load(fresh){ const d=await call('/me'); apply(d,fresh); $('vOut').hidden=true; $('vIn').hidden=false; $('logout').hidden=false; }
+function apply(d,fresh){
+  P=d; const c=d.church;
+  $('hello').innerHTML=c.name?`${esc(c.name.toLowerCase())} <i>on</i> (promisecard)`:'your <i>church</i> (page)';
+  if(fresh||!document.activeElement||!document.activeElement.closest('#fDetails')){
+    $('dName').value=c.name||''; $('dSlug').value=c.slug||slugify(c.name); $('dYear').value=c.year_label||'2027'; $('dWelcome').value=c.welcome||''; }
+  mode=c.verse_mode; document.querySelectorAll('input[name=mode]').forEach(r=>r.checked=r.value===mode); $('vWrap').hidden=mode==='ours';
+  if(fresh){ verses=(d.verses||[]).map(v=>({...v})); if(!verses.length) verses=[{ref:'',title:'',body:''}]; renderVerses(); }
+  setDrop('upLogo',c.logo_url,'Upload logo','Change logo'); setDrop('upBg',c.bg_url,'Upload card background','Change background');
+  $('liveDot').classList.toggle('on',c.published&&!c.blocked);
+  $('liveTxt').textContent=c.blocked?'Paused by promisecard.co. Contact apps@outcastnow.com':c.published?'Live: anyone with the link or QR code can open it':'Not published yet';
+  $('pubBtn').textContent=c.published?'Unpublish':'Publish our page'; $('pubBtn').classList.toggle('main',!c.published);
+  const url=c.slug?`https://promisecard.co/${c.slug}`:'';
+  $('pageUrl').hidden=!c.published; $('pageUrl').textContent=url.replace('https://','');
+  $('openBtn').hidden=!c.published; $('openBtn').href=url; $('copyBtn').hidden=!c.published; $('qrWrap').hidden=!c.published;
+  $('sVisit').textContent=d.stats.visit; $('sDraw').textContent=d.stats.draw; $('sSave').textContent=d.stats.save;
+  refreshImages().then(()=>{ preview(); if(c.published) drawSlidePreview(); });
+}
+function setDrop(id,url,emptyTxt,hasTxt){ const el=$(id); el.classList.toggle('has',!!url);
+  el.innerHTML=url?`<img src="${esc(url)}" alt=""><span>${hasTxt}</span><button type="button" class="rm" data-rm="${id==='upLogo'?'logo':'bg'}">Remove</button>`:`<span>${emptyTxt}</span><small class="note">${id==='upLogo'?'PNG with transparent background works best':'A photo or pattern, landscape'}</small>`; }
+async function refreshImages(){ const c=P.church; [imgs.logo,imgs.bg,imgs.soft]=await Promise.all([ChurchCard.loadImg(c.logo_url),ChurchCard.loadImg(c.bg_url),ChurchCard.loadImg('/soft/dusk-l.webp')]); if(imgs.bg) imgs.soft=null; await ChurchCard.fontsReady(); }
+function sample(){ const v=(mode!=='ours'&&verses.find(x=>x.ref&&x.body))||{title:'I will never leave you',body:'Be free from the love of money, content with such things as you have, for he has said, “I will in no way leave you, neither will I in any way forsake you.”',ref:'Hebrews 13:5'}; return v; }
+function preview(){ const s=sample(), c=P.church;
+  ChurchCard.cardCanvas($('pvFront'),{bg:imgs.bg,logo:imgs.logo,soft:imgs.soft,side:'front',title:s.title,body:s.body,ref:s.ref},0.6);
+  ChurchCard.cardCanvas($('pvBack'),{bg:imgs.bg,logo:imgs.logo,soft:imgs.soft,side:'back',year:$('dYear').value||c.year_label,name:$('dName').value||c.name},0.6); }
+// details
+let slugT=0;
+$('dName').addEventListener('input',()=>{ if(!P.church.slug&&!$('dSlug').dataset.touched){ $('dSlug').value=slugify($('dName').value); checkSlug(); } preview(); });
+$('dYear').addEventListener('input',preview);
+$('dSlug').addEventListener('input',()=>{ $('dSlug').dataset.touched=1; const s=slugify($('dSlug').value); if(s!==$('dSlug').value) $('dSlug').value=s; checkSlug(); });
+function checkSlug(){ clearTimeout(slugT); const s=$('dSlug').value, n=$('slugNote'); if(!s){ n.textContent=''; return; } n.className='note'; n.textContent='Checking…';
+  slugT=setTimeout(async()=>{ try{ const r=await call('/slug?s='+encodeURIComponent(s)); n.className='note '+(r.ok?'ok':'bad'); n.textContent=r.ok?`promisecard.co/${s} is yours to use`:r.reason; }catch(e){ n.textContent=''; } },350); }
+$('fDetails').onsubmit=async e=>{ e.preventDefault(); $('dErr').textContent=''; $('dSave').disabled=true;
+  try{ const d=await call('/save',{name:$('dName').value,slug:$('dSlug').value,year:$('dYear').value,welcome:$('dWelcome').value,mode}); apply(d); toast('Details saved'); }
+  catch(err){ $('dErr').textContent=err.message; } finally{ $('dSave').disabled=false; } };
+// uploads: logos keep transparency (PNG), backgrounds become a sharp JPEG
+async function prep(file,kind){
+  const im=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=URL.createObjectURL(file); });
+  const max=kind==='logo'?900:1800, k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)), cv=document.createElement('canvas');
+  cv.width=Math.round(im.naturalWidth*k); cv.height=Math.round(im.naturalHeight*k); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  let url=kind==='logo'?cv.toDataURL('image/png'):cv.toDataURL('image/jpeg',.86);
+  if(url.length>5.2e6) url=cv.toDataURL('image/webp',.9);
+  return url;
+}
+function bindUpload(dropId,inputId,kind){
+  $(dropId).addEventListener('click',e=>{ const rm=e.target.closest('[data-rm]'); if(rm){ e.stopPropagation(); return removeImg(kind); } $(inputId).click(); });
+  $(dropId).addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $(inputId).click(); } });
+  $(inputId).addEventListener('change',async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+    if(!/^image\/(png|jpeg|webp)$/.test(f.type)){ toast('Please choose a PNG, JPG or WebP image'); return; }
+    $(dropId).innerHTML='<span>Uploading…</span>';
+    try{ const data=await prep(f,kind); const d=await call('/upload',{kind,data}); apply(d); toast(kind==='logo'?'Logo updated':'Background updated'); }
+    catch(err){ toast(err.message||'Upload failed'); apply(P); } });
+}
+async function removeImg(kind){ try{ apply(await call('/upload',{kind,remove:true})); }catch(e){ toast(e.message); } }
+bindUpload('upLogo','fLogo','logo'); bindUpload('upBg','fBg','bg');
+// verses
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',async()=>{ mode=r.value; $('vWrap').hidden=mode==='ours'; preview();
+  try{ apply(await call('/save',{name:$('dName').value||P.church.name,year:$('dYear').value,welcome:$('dWelcome').value,mode})); toast('Saved'); }catch(e){ toast(e.message); } }));
+function renderVerses(){ $('vList').innerHTML=verses.map((v,i)=>`<div class="v" data-i="${i}">
+  <div class="vr"><input type="text" placeholder="Reference, e.g. Psalm 23:1" value="${esc(v.ref)}" data-f="ref" aria-label="Verse reference ${i+1}"><button type="button" class="mini" data-fill>Fill text</button><button type="button" class="mini x" data-del aria-label="Remove verse ${i+1}">Remove</button></div>
+  <input type="text" placeholder="Headline (optional), e.g. I am your shepherd" value="${esc(v.title)}" data-f="title" maxlength="60" aria-label="Headline ${i+1}">
+  <textarea placeholder="Verse text" data-f="body" maxlength="700" aria-label="Verse text ${i+1}">${esc(v.body)}</textarea></div>`).join(''); }
+$('vList').addEventListener('input',e=>{ const f=e.target.dataset.f, i=+e.target.closest('.v').dataset.i; if(f){ verses[i][f]=e.target.value; if(i===0||f==='body') preview(); } });
+$('vList').addEventListener('click',async e=>{ const row=e.target.closest('.v'); if(!row) return; const i=+row.dataset.i;
+  if(e.target.closest('[data-del]')){ verses.splice(i,1); if(!verses.length) verses.push({ref:'',title:'',body:''}); renderVerses(); preview(); }
+  if(e.target.closest('[data-fill]')){ const ref=verses[i].ref.trim(); if(!ref){ toast('Type a reference first'); return; } const b=e.target; b.textContent='…';
+    try{ const r=await fetch('https://bible-api.com/'+encodeURIComponent(ref)+'?translation=web'); const j=await r.json(); if(!r.ok||!j.text) throw 0;
+      verses[i].body=j.text.replace(/\s+/g,' ').trim(); if(j.reference) verses[i].ref=j.reference; renderVerses(); preview(); }
+    catch(err){ toast('Couldn’t find that verse. Check the reference, or paste the text yourself'); } finally{ b.textContent='Fill text'; } } });
+$('vAdd').onclick=()=>{ verses.push({ref:'',title:'',body:''}); renderVerses(); const ins=$('vList').querySelectorAll('[data-f=ref]'); ins[ins.length-1].focus(); };
+$('vSave').onclick=async()=>{ const list=verses.filter(v=>v.ref.trim()&&v.body.trim()); $('vSave').disabled=true;
+  try{ const d=await call('/verses',{verses:list}); verses=d.verses.length?d.verses.map(v=>({...v})):[{ref:'',title:'',body:''}]; renderVerses(); apply(d); toast(`${list.length} verse${list.length===1?'':'s'} saved`); }
+  catch(e){ toast(e.message); } finally{ $('vSave').disabled=false; } };
+// publish, QR slide, stats
+$('pubBtn').onclick=async()=>{ $('pErr').textContent=''; const on=!P.church.published; $('pubBtn').disabled=true;
+  try{ if(on){ await call('/save',{name:$('dName').value,slug:$('dSlug').value,year:$('dYear').value,welcome:$('dWelcome').value,mode}); }
+    apply(await call('/publish',{published:on})); toast(on?'Your page is live':'Your page is hidden'); }
+  catch(e){ $('pErr').textContent=e.message; } finally{ $('pubBtn').disabled=false; } };
+$('copyBtn').onclick=async()=>{ try{ await navigator.clipboard.writeText('https://promisecard.co/'+P.church.slug); toast('Link copied'); }catch(e){ toast('Press and hold the link to copy it'); } };
+const slideData=()=>({bg:P.church.bg_url,logo:P.church.logo_url,name:P.church.name,year:P.church.year_label,url:'https://promisecard.co/'+P.church.slug});
+async function drawSlidePreview(){ const cv=await ChurchCard.slide(slideData()), pv=$('slidePv'); pv.width=960; pv.height=540; pv.getContext('2d').drawImage(cv,0,0,960,540); }
+function download(cv,name){ cv.toBlob(b=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove(); },'image/png'); }
+$('dlSlide').onclick=async()=>download(await ChurchCard.slide(slideData()),`${P.church.slug}-promise-card-slide.png`);
+$('dlQr').onclick=async()=>download(await ChurchCard.qrPng('https://promisecard.co/'+P.church.slug),`${P.church.slug}-qr-code.png`);
+$('chPw').onclick=async()=>{ const pw=prompt('New password (at least 6 characters)'); if(!pw) return; try{ await call('/password',{password:pw}); toast('Password changed'); }catch(e){ toast(e.message); } };
+(token?load(true).catch(showOut):Promise.resolve(showOut()));
+</script>
+</body>
+</html>

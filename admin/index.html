@@ -34,6 +34,7 @@ button{font:inherit;border:0;cursor:pointer}
 .switch{position:relative;width:52px;height:30px;border-radius:15px;background:#d9d6e3;flex:none;transition:background .2s}
 .switch::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .2s}
 .switch.on{background:#1d1a2e}.switch.on::after{transform:translateX(22px)}
+.chl{display:flex;gap:12px;align-items:flex-start}.chl img{width:44px;height:44px;object-fit:contain;border-radius:10px;background:#f1eff6;flex:none}.chl .cb{flex:1;min-width:0}.chl .ca{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chl .ca button{min-height:36px;padding:0 12px;border-radius:18px;border:0;background:#f1eff6;font:500 13px "PC Sans";cursor:pointer;color:#1d1a2e}.chl .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:2px}.tag.on{background:#dff5e9;color:#1f7a4c}.tag.off{background:#eee;color:#666}.tag.blk{background:#fde3e8;color:#b0243f}
 .log{list-style:none;margin:0;padding:0}.log li{padding:12px 0;border-top:1px solid var(--line)}.log li:first-child{border-top:0}
 .log b{font-weight:500}.log .cap{display:block;margin-top:3px}
 .top{display:flex;justify-content:space-between;align-items:center}
@@ -139,6 +140,9 @@ button{font:inherit;border:0;cursor:pointer}
   </form>
 
   <div class="card"><h2 class="poster">sent <i>(so far)</i></h2><ul class="log" id="log"></ul></div>
+  <div class="card" id="chCard"><div class="row"><h2 class="poster" style="margin:0">churches <i>(pages)</i></h2><a class="cap" href="/churches/" target="_blank" rel="noopener">open church sign-up ↗</a></div>
+    <p class="cap">Churches that made a page at promisecard.co/churches. Pause a page to take it offline, or reset a password when a church emails you.</p>
+    <ul class="log" id="chList"><li class="cap">Loading…</li></ul></div>
   </div>
 </section>
 <div class="toast" id="toast" role="status"></div>
@@ -163,6 +167,7 @@ async function showLogin(){
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function showDash(){
   $('vLogin').hidden=true; $('vDash').hidden=false; $('logout').hidden=false;
+  loadChurches();
   const d=await call('/admin/stats');
   $('subs').textContent=d.subscribers;
   if(d.visits) drawVisits(d.visits);
@@ -205,6 +210,21 @@ let armed=0; function confirmSend(n){ // tap twice to send, so a message never g
   armed=Date.now(); $('sendBtn').textContent=`Tap again to send to ${n} device${n==='1'?'':'s'}`; setTimeout(()=>{ if(armed) $('sendBtn').textContent='Send to everyone'; },4000); return false;
 }
 $('fDaily').onsubmit=async e=>{ e.preventDefault(); try{ await call('/admin/daily',{title:$('dTitle').value,body:$('dBody').value,enabled:$('dOn').classList.contains('on')}); toast('Morning message saved'); }catch(err){ toast(err.message); } };
+
+const CAPI='https://mncxfwbucxhalwjklzgl.supabase.co/functions/v1/promisecard-church';
+async function ccall(path,body){ const r=await fetch(CAPI+path,{method:body?'POST':'GET',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:body?JSON.stringify(body):undefined}); const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||'Something went wrong.'); return d; }
+async function loadChurches(){
+  try{ const d=await ccall('/admin/list'); const L=d.churches||[];
+    $('chList').innerHTML=L.length?L.map(c=>`<li class="chl" data-id="${esc(c.id)}">${c.logo_url?`<img src="${esc(c.logo_url)}" alt="">`:'<img alt="">'}<div class="cb"><b>${esc(c.name||'(no name yet)')}</b>${c.blocked?'<span class="tag blk">paused</span>':c.published?'<span class="tag on">live</span>':'<span class="tag off">draft</span>'}
+      <span class="cap">${c.slug?`<a href="/${esc(c.slug)}" target="_blank" rel="noopener">promisecard.co/${esc(c.slug)}</a> · `:''}${esc(c.email)} · joined ${new Date(c.created_at).toLocaleDateString()}</span>
+      <span class="cap">${c.stats.visit} opened · ${c.stats.draw} revealed · ${c.stats.save} saved</span>
+      <div class="ca"><button type="button" data-blk="${c.blocked?0:1}">${c.blocked?'Unpause page':'Pause page'}</button><button type="button" data-reset>Reset password</button></div></div></li>`).join(''):'<li class="cap">No churches yet.</li>';
+  }catch(e){ $('chList').innerHTML=`<li class="cap">${esc(e.message)}</li>`; }
+}
+$('chList').addEventListener('click',async e=>{ const li=e.target.closest('[data-id]'); if(!li) return; const id=li.dataset.id;
+  const b=e.target.closest('[data-blk]'); if(b){ try{ await ccall('/admin/block',{id,blocked:b.dataset.blk==='1'}); toast(b.dataset.blk==='1'?'Page paused':'Page is live again'); loadChurches(); }catch(err){ toast(err.message); } return; }
+  if(e.target.closest('[data-reset]')){ if(!confirm('Make a new temporary password for this church? Their old password will stop working.')) return;
+    try{ const d=await ccall('/admin/reset',{id}); prompt('Temporary password. Send it to the church; they can change it after logging in.',d.temp); }catch(err){ toast(err.message); } } });
 $('logout').onclick=()=>{ token=''; localStorage.removeItem('pcadmin'); showLogin(); };
 token?showDash().catch(showLogin):showLogin();
 </script></body></html>

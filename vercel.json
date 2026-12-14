@@ -1,0 +1,20 @@
+{
+ "cleanUrls": false,
+ "rewrites": [
+  {
+   "source": "/:slug((?!admin$|churches$|api$|js$|fonts$|soft$|icons$)[a-z0-9][a-z0-9-]{1,39})",
+   "destination": "/church.html"
+  }
+ ],
+ "headers": [
+  {
+   "source": "/church.html",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=0, must-revalidate"
+    }
+   ]
+  }
+ ]
+}
