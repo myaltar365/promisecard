@@ -131,19 +131,44 @@
   }
   async function qrPng(url) { const cv = document.createElement('canvas'); cv.width = cv.height = 1200; const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1200, 1200); drawQR(ctx, url, 0, 0, 1200); return cv; }
   /* a story-size image of the card to save or share */
+  /* the main colour of an image: the most common colourful shade, darkened until white text reads clearly on it */
+  const colourCache = new WeakMap();
+  function primaryColour(im) {
+    if (!im) return null; if (colourCache.has(im)) return colourCache.get(im);
+    let out = '#1d1a2e';
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d', { willReadFrequently: true }); cover(x, im, 0, 0, 64, 64);
+      const px = x.getImageData(0, 0, 64, 64).data, bins = new Map();
+      for (let i = 0; i < px.length; i += 4) {
+        const r = px[i], g = px[i + 1], b = px[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0;
+        const key = (r >> 5) << 6 | (g >> 5) << 3 | (b >> 5), w = 0.25 + sat * 2 + (mx < 24 || mn > 235 ? -0.2 : 0);
+        const e = bins.get(key) || { w: 0, r: 0, g: 0, b: 0, n: 0 }; e.w += w; e.r += r; e.g += g; e.b += b; e.n++; bins.set(key, e);
+      }
+      let best = null; for (const e of bins.values()) if (!best || e.w > best.w) best = e;
+      let r = best.r / best.n, g = best.g / best.n, b = best.b / best.n;
+      const lum = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+      for (let k = 0; k < 20 && (1.05 / (0.2126 * lum(r) + 0.7152 * lum(g) + 0.0722 * lum(b) + 0.05)) < 7; k++) { r *= 0.88; g *= 0.88; b *= 0.88; }
+      out = `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+    } catch (e) {}
+    colourCache.set(im, out); return out;
+  }
   async function story(d) {
     await fontsReady();
     const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const ctx = cv.getContext('2d');
     const dark = !!d.bg;
-    if (d.bg) { cover(ctx, d.bg, 0, 0, 1080, 1920); ctx.fillStyle = 'rgba(12,10,24,.6)'; ctx.fillRect(0, 0, 1080, 1920); }
+    if (d.bg) { ctx.fillStyle = primaryColour(d.bg); ctx.fillRect(0, 0, 1080, 1920); }
     else { ctx.fillStyle = '#f3f2f6'; ctx.fillRect(0, 0, 1080, 1920); const a = ctx.createRadialGradient(0, 0, 0, 0, 0, 1000); a.addColorStop(0, 'rgba(255,170,200,.6)'); a.addColorStop(1, 'rgba(255,170,200,0)'); ctx.fillStyle = a; ctx.fillRect(0, 0, 1080, 1920); }
     const ink = dark ? '#fff' : INK;
     const ls = d.logo ? Math.min(380 / d.logo.width, 190 / d.logo.height) : 0, lh = d.logo ? d.logo.height * ls : 0, cardH = 960 / W * H;
-    const blockH = (d.logo ? lh + 70 : 0) + 200 + 70 + cardH + 150;
+    const blockH = (d.logo ? lh + 64 : 0) + 64 + 64 + cardH + 150;
     let y = Math.max(90, (1920 - blockH) / 2);
-    if (d.logo) { ctx.drawImage(d.logo, 540 - d.logo.width * ls / 2, y, d.logo.width * ls, lh); y += lh + 70; }
-    ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = '400 88px "PC Sans"'; ctx.fillText('my promise for', 540, y + 80); ctx.font = 'italic 400 88px "PC Sans"'; ctx.fillText('(' + (d.year || '2027') + ')', 540, y + 172);
-    ctx.textAlign = 'left'; y += 200 + 70;
+    if (d.logo) { ctx.drawImage(d.logo, 540 - d.logo.width * ls / 2, y, d.logo.width * ls, lh); y += lh + 64; }
+    // one line, smaller: "my promise for (2027)"
+    const t1 = 'my promise for ', t2 = '(' + (d.year || '2027') + ')';
+    ctx.fillStyle = ink; ctx.textAlign = 'left';
+    ctx.font = '400 54px "PC Sans"'; const w1 = ctx.measureText(t1).width; ctx.font = 'italic 400 54px "PC Sans"'; const w2 = ctx.measureText(t2).width;
+    ctx.font = '400 54px "PC Sans"'; ctx.fillText(t1, 540 - (w1 + w2) / 2, y + 48); ctx.font = 'italic 400 54px "PC Sans"'; ctx.fillText(t2, 540 - (w1 + w2) / 2 + w1, y + 48);
+    y += 64 + 64;
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24; drawCard(ctx, { ...d, side: 'front' }, 60, y, 960 / W); ctx.restore();
     y += cardH + 120;
     ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = '400 40px "PC Sans"'; ctx.fillText('get yours at ' + String(d.url || 'promisecard.co').replace(/^https?:\/\//, ''), 540, y);
