@@ -156,7 +156,12 @@
     await fontsReady();
     const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const ctx = cv.getContext('2d');
     const dark = !!d.bg;
-    if (d.bg) { ctx.fillStyle = primaryColour(d.bg); ctx.fillRect(0, 0, 1080, 1920); }
+    if (d.bg) { // the church's main colour at the top, deepening to a dark shade of it at the bottom
+      const m = primaryColour(d.bg).match(/\d+/g).map(Number), sh = (k) => `rgb(${m.map((v) => Math.round(v * k)).join(',')})`;
+      const g = ctx.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, sh(1)); g.addColorStop(0.55, sh(0.72)); g.addColorStop(1, sh(0.32));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 1080, 1920);
+      const glow = ctx.createRadialGradient(540, 1060, 0, 540, 1060, 900); glow.addColorStop(0, 'rgba(255,255,255,.10)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, 1080, 1920); }
     else { ctx.fillStyle = '#f3f2f6'; ctx.fillRect(0, 0, 1080, 1920); const a = ctx.createRadialGradient(0, 0, 0, 0, 0, 1000); a.addColorStop(0, 'rgba(255,170,200,.6)'); a.addColorStop(1, 'rgba(255,170,200,0)'); ctx.fillStyle = a; ctx.fillRect(0, 0, 1080, 1920); }
     const ink = dark ? '#fff' : INK;
     const ls = d.logo ? Math.min(380 / d.logo.width, 190 / d.logo.height) : 0, lh = d.logo ? d.logo.height * ls : 0, cardH = 960 / W * H;
