@@ -19,9 +19,19 @@
     for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width <= maxW || !line) line = t; else { lines.push(line); line = w; } }
     if (line) lines.push(line); return lines;
   }
-  // a promise headline in the app's poster style: lowercase, last word in (italic brackets)
+  // sentence case for headlines: a title typed in capitals becomes "Your labour in the Lord is not in vain";
+  // names of God stay capitalised, and the first letter is always a capital
+  function sentenceCase(s) {
+    let x = String(s || '').trim(); if (!x) return x;
+    if (!/[a-z]/.test(x)) {
+      x = x.toLowerCase();
+      for (const [re, w] of [[/\bi\b/g, 'I'], [/\bgod\b/g, 'God'], [/\blord\b/g, 'Lord'], [/\bjesus\b/g, 'Jesus'], [/\bchrist\b/g, 'Christ'], [/\bholy spirit\b/g, 'Holy Spirit'], [/\byahweh\b/g, 'Yahweh'], [/\bscripture\b/g, 'Scripture']]) x = x.replace(re, w);
+    }
+    return x.replace(/^([^A-Za-z]*)([a-z])/, (m, p, c) => p + c.toUpperCase());
+  }
+  // a promise headline in the app's poster style: last word in (italic brackets)
   function titleLines(ctx, title, size, maxW) {
-    const words = String(title).toLowerCase().replace(/’/g, "'").split(/\s+/).filter(Boolean);
+    const words = sentenceCase(title).replace(/’/g, "'").split(/\s+/).filter(Boolean);
     if (!words.length) return [];
     words[words.length - 1] = '(' + words[words.length - 1] + ')';
     const lines = []; let cur = [];
@@ -56,7 +66,7 @@
       let y = 150;
       if (d.logo) { const s = contain(ctx, d.logo, W / 2 - 230, 110, 460, 230); y = 110 + s.h + 50; } else y = 230;
       ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = '400 72px "PC Sans"';
-      const t1 = 'your promise for ', yr = '(' + (d.year || '2027') + ')';
+      const t1 = 'Your promise for ', yr = '(' + (d.year || '2027') + ')';
       const w1 = ctx.measureText(t1).width; ctx.font = 'italic 400 72px "PC Sans"'; const w2 = ctx.measureText(yr).width;
       ctx.textAlign = 'left'; ctx.font = '400 72px "PC Sans"'; ctx.fillText(t1, W / 2 - (w1 + w2) / 2, y + 60);
       ctx.font = 'italic 400 72px "PC Sans"'; ctx.fillText(yr, W / 2 - (w1 + w2) / 2 + w1, y + 60);
@@ -169,16 +179,16 @@
     let y = Math.max(90, (1920 - blockH) / 2);
     if (d.logo) { ctx.drawImage(d.logo, 540 - d.logo.width * ls / 2, y, d.logo.width * ls, lh); y += lh + 64; }
     // one line, smaller: "my promise for (2027)"
-    const t1 = 'my promise for ', t2 = '(' + (d.year || '2027') + ')';
+    const t1 = 'My promise for ', t2 = '(' + (d.year || '2027') + ')';
     ctx.fillStyle = ink; ctx.textAlign = 'left';
     ctx.font = '400 54px "PC Sans"'; const w1 = ctx.measureText(t1).width; ctx.font = 'italic 400 54px "PC Sans"'; const w2 = ctx.measureText(t2).width;
     ctx.font = '400 54px "PC Sans"'; ctx.fillText(t1, 540 - (w1 + w2) / 2, y + 48); ctx.font = 'italic 400 54px "PC Sans"'; ctx.fillText(t2, 540 - (w1 + w2) / 2 + w1, y + 48);
     y += 64 + 64;
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24; drawCard(ctx, { ...d, side: 'front' }, 60, y, 960 / W); ctx.restore();
     y += cardH + 120;
-    ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = '400 40px "PC Sans"'; ctx.fillText('get yours at ' + String(d.url || 'promisecard.co').replace(/^https?:\/\//, ''), 540, y);
+    ctx.textAlign = 'center'; ctx.fillStyle = ink; ctx.font = '400 40px "PC Sans"'; ctx.fillText('Get yours at ' + String(d.url || 'promisecard.co').replace(/^https?:\/\//, ''), 540, y);
     ctx.textAlign = 'left';
     return cv;
   }
-  window.ChurchCard = { W, H, loadImg, fontsReady, drawCard, cardCanvas, slide, qrPng, story };
+  window.ChurchCard = { sentenceCase, W, H, loadImg, fontsReady, drawCard, cardCanvas, slide, qrPng, story };
 })();

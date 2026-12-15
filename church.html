@@ -27,7 +27,7 @@ header{display:flex;align-items:center;gap:14px}
 header img{max-height:56px;max-width:140px;object-fit:contain}
 header .nm{font-size:16px;font-weight:500;line-height:1.2}
 header .nm small{display:block;font:400 12px "PC Mono",monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-top:3px}
-h1{font-weight:400;font-size:clamp(46px,13vw,72px);letter-spacing:-.05em;line-height:.9;text-transform:lowercase;margin:34px 0 10px}
+h1{font-weight:400;font-size:clamp(46px,13vw,72px);letter-spacing:-.05em;line-height:.9;margin:34px 0 10px}
 h1 i{font-style:italic}
 .welcome{margin:0 0 6px;font:400 18px/1.45 "PC Serif",Georgia,serif;opacity:.85}
 .stage{perspective:1600px;margin:26px 0 18px}
@@ -50,7 +50,7 @@ h1 i{font-style:italic}
 .sheet.on{display:flex}
 .sheet .in{width:100%;max-width:420px;max-height:100%;overflow:auto;background:#fff;color:#1d1a2e;border-radius:28px;padding:18px;display:grid;gap:12px}
 .sheet img{width:62%;margin:0 auto;border-radius:16px;box-shadow:0 20px 40px -20px rgba(0,0,0,.5);display:block}
-.sheet h2{font-weight:400;font-size:30px;letter-spacing:-.04em;line-height:1;margin:4px 0 0;text-transform:lowercase}.sheet h2 i{font-style:italic}
+.sheet h2{font-weight:400;font-size:30px;letter-spacing:-.04em;line-height:1;margin:4px 0 0}.sheet h2 i{font-style:italic}
 .sheet ol{margin:0;padding-left:20px;font-size:15px;line-height:1.5;color:#4a4560}
 .sheet .x{justify-self:center;background:none;border:0;color:#6f6a85;font:400 15px "PC Sans";min-height:44px;cursor:pointer}
 @media (min-width:700px){.sheet{align-items:center}}
@@ -68,7 +68,7 @@ footer a{color:inherit}
 <div class="bgx" id="bgx"></div>
 <main id="main"><p class="load">Opening…</p></main>
 <script src="/js/qrcode.js?v=4c79be1679"></script>
-<script src="/js/church-card.js?v=dc48e4927c"></script>
+<script src="/js/church-card.js?v=9c12bf5485"></script>
 <script>
 const API='https://mncxfwbucxhalwjklzgl.supabase.co/functions/v1/promisecard-church';
 const slug=location.pathname.replace(/^\/+|\/+$/g,'').toLowerCase();
@@ -84,7 +84,7 @@ let C=null, pool=[], cur=null, imgs={bg:null,logo:null,soft:null};
 
 function notFound(){
   document.title='Page not found · promisecard.co';
-  main.innerHTML=`<div class="nf"><h1>page <i>not</i> (found)</h1><p class="welcome">This church page doesn’t exist yet, or has been taken down.</p><p><a class="btn main" href="/">Draw a promise at promisecard.co</a></p></div>`;
+  main.innerHTML=`<div class="nf"><h1>Page <i>not</i> (found)</h1><p class="welcome">This church page doesn’t exist yet, or has been taken down.</p><p><a class="btn main" href="/">Draw a promise at promisecard.co</a></p></div>`;
 }
 async function boot(){
   if(!/^[a-z0-9-]{2,40}$/.test(slug)) return notFound();
@@ -108,15 +108,15 @@ function render(){
   const yr=esc(C.year||'2027');
   main.innerHTML=`
   <header>${C.logo?`<img src="${esc(C.logo)}" alt="${esc(C.name)}">`:''}<div class="nm">${esc(C.name)}<small>promisecard.co/${esc(C.slug)}</small></div></header>
-  <h1>your promise<br>for <i>(${yr})</i></h1>
+  <h1>Your promise<br>for <i>(${yr})</i></h1>
   ${C.welcome?`<p class="welcome">${esc(C.welcome)}</p>`:''}
   <div class="stage"><div class="card" id="card"><canvas class="back" id="cBack" aria-hidden="true"></canvas><canvas class="front" id="cFront" role="img" aria-label="Your promise card"></canvas></div></div>
-  <div id="pullWrap"><div class="pull" id="pull" role="button" tabindex="0" aria-label="Slide to reveal your promise"><span class="fill"></span><span class="txt">slide to reveal your promise</span><span class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div><p class="hint">or tap it</p></div>
+  <div id="pullWrap"><div class="pull" id="pull" role="button" tabindex="0" aria-label="Slide to reveal your promise"><span class="fill"></span><span class="txt">Slide to reveal your promise</span><span class="knob" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div><p class="hint">Or tap it</p></div>
   <div class="acts" id="acts">
     <button class="btn story" id="story"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Add to your story</button>
     <button class="btn alt" id="save"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Save image</button>
     <a class="btn alt" href="/">Explore 100 promises on promisecard.co</a>
-    <button class="again" id="again">draw a different promise</button>
+    <button class="again" id="again">Draw a different promise</button>
   </div>
   <footer>Scripture from the World English Bible unless your church chose its own. <a href="/">promisecard.co</a></footer>`;
   const back=document.getElementById('cBack'), dpr=Math.min(2,window.devicePixelRatio||1);
@@ -174,7 +174,7 @@ function showSheet(url){
   let s=document.getElementById('sheet');
   if(!s){ s=document.createElement('div'); s.id='sheet'; s.className='sheet'; s.setAttribute('role','dialog'); s.setAttribute('aria-modal','true'); s.setAttribute('aria-label','Add to your story'); document.body.appendChild(s);
     s.addEventListener('click',e=>{ if(e.target===s||e.target.closest('.x')) s.classList.remove('on'); }); }
-  s.innerHTML=`<div class="in"><h2>add it to your <i>(story)</i></h2><img src="${url}" alt="Your promise card, story size"><ol><li>The image is saved to your downloads. On a phone, press and hold the picture above and choose <b>Save</b> or <b>Add to Photos</b>.</li><li>Open Instagram, Facebook or WhatsApp and start a new story.</li><li>Pick the image from your photos and share it.</li></ol><button class="x" type="button">Done</button></div>`;
+  s.innerHTML=`<div class="in"><h2>Add it to your <i>(story)</i></h2><img src="${url}" alt="Your promise card, story size"><ol><li>The image is saved to your downloads. On a phone, press and hold the picture above and choose <b>Save</b> or <b>Add to Photos</b>.</li><li>Open Instagram, Facebook or WhatsApp and start a new story.</li><li>Pick the image from your photos and share it.</li></ol><button class="x" type="button">Done</button></div>`;
   s.classList.add('on'); s.querySelector('.x').focus();
 }
 boot();

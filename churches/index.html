@@ -24,7 +24,7 @@ main{max-width:1080px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 1
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
 .logo{font-size:20px;letter-spacing:-.03em;color:var(--ink);text-decoration:none}.logo i{font-style:italic}
 .link{background:none;border:0;color:var(--mute);font:400 14px "PC Sans";cursor:pointer;min-height:40px;padding:0 6px}
-.poster{font-weight:400;letter-spacing:-.05em;line-height:.9;text-transform:lowercase}.poster i{font-style:italic}
+.poster{font-weight:400;letter-spacing:-.05em;line-height:.9}.poster i{font-style:italic}
 h1.poster{font-size:clamp(50px,10vw,96px);margin:28px 0 16px}
 h2.poster{font-size:34px;margin:0 0 6px}
 .lead{font:400 20px/1.5 "PC Serif",Georgia,serif;color:#3b3654;max-width:34em;margin:0}
@@ -136,7 +136,7 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
   <section id="vOut" hidden>
     <div class="land">
       <div class="intro">
-        <h1 class="poster">a promise card<br>for <i>your</i> (church)</h1>
+        <h1 class="poster">A promise card<br>for <i>your</i> (church)</h1>
         <p class="lead">Put a QR code on the screen this Sunday. Everyone scans it, slides, and reveals a promise from the Bible for 2027, on a card with your church’s logo and look.</p>
       </div>
       <form class="card auth" id="fAuth">
@@ -151,9 +151,9 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
       </form>
       <div class="how">
         <ol class="steps">
-          <li><b>1</b><div><h3>make it yours</h3><p>Add your logo and a background for the cards.</p></div></li>
-          <li><b>2</b><div><h3>choose the verses</h3><p>Use our 100 promises, add your own, or both.</p></div></li>
-          <li><b>3</b><div><h3>show the QR</h3><p>Publish, download your 16:9 slide, and put it on the screen.</p></div></li>
+          <li><b>1</b><div><h3>Make it yours</h3><p>Add your logo and a background for the cards.</p></div></li>
+          <li><b>2</b><div><h3>Choose the verses</h3><p>Use our 100 promises, add your own, or both.</p></div></li>
+          <li><b>3</b><div><h3>Show the QR</h3><p>Publish, download your 16:9 slide, and put it on the screen.</p></div></li>
         </ol>
         <figure class="ex">
           <img class="exs" src="/churches/example-slide.webp" alt="Example 16:9 slide for the screen: Scan to get your promise card for 2027, with a QR code" width="960" height="540" loading="lazy">
@@ -166,7 +166,7 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
 
   <!-- signed in: the dashboard -->
   <section id="vIn" hidden>
-    <h1 class="poster" id="hello">your <i>church</i> (page)</h1>
+    <h1 class="poster" id="hello">Your <i>church</i> (page)</h1>
     <div class="card status" id="statusBar">
       <span class="dot" id="liveDot"></span>
       <div class="st"><b id="liveTxt">Not published yet</b><span id="pageUrl"></span></div>
@@ -176,7 +176,7 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
     <div class="grid2">
       <div>
         <form class="card" id="fDetails">
-          <h2 class="poster">1. <i>your</i> (details)</h2>
+          <h2 class="poster">1. <i>Your</i> (details)</h2>
           <label for="dName">Church name</label><input type="text" id="dName" maxlength="80" required>
           <label for="dSlug">Page address</label>
           <div class="addr"><span>promisecard.co/</span><input type="text" id="dSlug" maxlength="40" autocapitalize="none" spellcheck="false" placeholder="your-church"></div>
@@ -188,20 +188,20 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
         </form>
 
         <div class="card sec">
-          <h2 class="poster">2. <i>your</i> (look)</h2>
+          <h2 class="poster">2. <i>Your</i> (look)</h2>
           <p class="note">Your logo appears in the top-right corner of every card. The background fills the card and the page.</p>
           <div class="up">
             <div class="drop" id="upLogo" role="button" tabindex="0"><span>Upload logo</span><small class="note">PNG with transparent background works best</small></div>
             <div class="drop" id="upBg" role="button" tabindex="0"><span>Upload card background</span><small class="note">A photo or pattern, landscape</small></div>
           </div>
           <input type="file" id="fLogo" accept="image/png,image/jpeg,image/webp" hidden><input type="file" id="fBg" accept="image/png,image/jpeg,image/webp" hidden>
-          <div class="prev"><span class="cap">preview · the card people reveal</span><canvas id="pvFront"></canvas><span class="cap">before they slide</span><canvas id="pvBack"></canvas></div>
+          <div class="prev"><span class="cap">Preview · the card people reveal</span><canvas id="pvFront"></canvas><span class="cap">Before they slide</span><canvas id="pvBack"></canvas></div>
         </div>
       </div>
 
       <div>
         <div class="card">
-          <h2 class="poster">3. <i>the</i> (verses)</h2>
+          <h2 class="poster">3. <i>The</i> (verses)</h2>
           <div class="modes" id="modes">
             <label><input type="radio" name="mode" value="ours"><span>Our 100 promises<small>Every card is one of the 100 promises on promisecard.co.</small></span></label>
             <label><input type="radio" name="mode" value="both"><span>Our 100 promises + your verses<small>Your verses are added to the mix.</small></span></label>
@@ -221,7 +221,7 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
         </div>
 
         <div class="card sec pub">
-          <h2 class="poster">4. <i>your</i> (qr slide)</h2>
+          <h2 class="poster">4. <i>Your</i> (qr slide)</h2>
           <p class="note" id="qrWait">Publish your page (the button at the top) and your 16:9 slide with its QR code appears here, ready to download for Sunday.</p>
           <div class="qrprev" id="qrWrap" hidden>
             <span class="note">Your 16:9 slide for the screen on Sunday:</span>
@@ -232,14 +232,14 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
       </div>
     </div>
     <div class="card stat5" id="statsCard">
-      <div class="row" style="justify-content:space-between"><h2 class="poster" style="margin:0">5. <i>who</i> (came)</h2><button type="button" class="mini" id="sRefresh">Refresh</button></div>
+      <div class="row" style="justify-content:space-between"><h2 class="poster" style="margin:0">5. <i>Who</i> (came)</h2><button type="button" class="mini" id="sRefresh">Refresh</button></div>
       <div class="kpis">
-        <div class="hero"><span>People reached</span><b id="sPeople">0</b><small id="sPeopleSub">phones that opened your page</small></div>
-        <div><span>Scanned your QR code</span><b id="sScans">0</b><small id="sScanSub">people</small></div>
-        <div><span>Promises revealed</span><b id="sDraw">0</b><small>slides to reveal</small></div>
-        <div><span>Saved or shared</span><b id="sSave">0</b><small id="sSaveSub">to stories and photos</small></div>
+        <div class="hero"><span>People reached</span><b id="sPeople">0</b><small id="sPeopleSub">Phones that opened your page</small></div>
+        <div><span>Scanned your QR code</span><b id="sScans">0</b><small id="sScanSub">People</small></div>
+        <div><span>Promises revealed</span><b id="sDraw">0</b><small>Slides to reveal</small></div>
+        <div><span>Saved or shared</span><b id="sSave">0</b><small id="sSaveSub">To stories and photos</small></div>
       </div>
-      <div class="chart" id="chart" role="img" aria-label="People reached per day, last 30 days"><div class="bars" id="bars"></div><div class="axis"><span id="ax0"></span><span>people per day · last 30 days</span><span id="ax1"></span></div><div class="tip" id="tip"></div></div>
+      <div class="chart" id="chart" role="img" aria-label="People reached per day, last 30 days"><div class="bars" id="bars"></div><div class="axis"><span id="ax0"></span><span>People per day · last 30 days</span><span id="ax1"></span></div><div class="tip" id="tip"></div></div>
       <p class="how">Each phone is counted once, even if it opens the page several times. Scans are counted when someone opens your page from the QR code on your slide. Nothing personal is stored.</p>
     </div>
     <p class="foot">Need help or a password reset? <a href="mailto:apps@outcastnow.com">apps@outcastnow.com</a> · <button class="link" id="chPw" style="min-height:0">Change password</button></p>
@@ -247,7 +247,7 @@ textarea{padding:12px 14px;min-height:96px;resize:vertical;font:17px/1.45 "PC Se
   <div class="toast" id="toast" role="status"></div>
 </main>
 <script src="/js/qrcode.js?v=4c79be1679"></script>
-<script src="/js/church-card.js?v=dc48e4927c"></script>
+<script src="/js/church-card.js?v=9c12bf5485"></script>
 <script>
 const API='https://mncxfwbucxhalwjklzgl.supabase.co/functions/v1/promisecard-church';
 const $=id=>document.getElementById(id);
@@ -273,7 +273,7 @@ $('logout').onclick=()=>{ token=''; localStorage.removeItem('pcchurch'); showOut
 async function load(fresh){ const d=await call('/me'); apply(d,fresh); $('vOut').hidden=true; $('vIn').hidden=false; $('logout').hidden=false; }
 function apply(d,fresh){
   P=d; const c=d.church;
-  $('hello').innerHTML=c.name?`${esc(c.name.toLowerCase())} <i>on</i> (promisecard)`:'your <i>church</i> (page)';
+  $('hello').innerHTML=c.name?`${esc(c.name)} <i>on</i> (promisecard)`:'Your <i>church</i> (page)';
   if(fresh||!document.activeElement||!document.activeElement.closest('#fDetails')){
     $('dName').value=c.name||''; $('dSlug').value=c.slug||slugify(c.name); $('dYear').value=c.year_label||'2027'; $('dWelcome').value=c.welcome||''; }
   mode=c.verse_mode; document.querySelectorAll('input[name=mode]').forEach(r=>r.checked=r.value===mode); $('vWrap').hidden=mode==='ours';
@@ -283,7 +283,7 @@ function apply(d,fresh){
   $('liveTxt').textContent=c.blocked?'Paused by promisecard.co. Contact apps@outcastnow.com':c.published?'Your page is live':'Not published yet: only you can see this';
   $('pubBtn').textContent=c.published?'Unpublish':'Publish our page'; $('pubBtn').classList.toggle('main',!c.published);
   const url=c.slug?`https://promisecard.co/${c.slug}`:'';
-  $('pageUrl').textContent=c.slug?(c.published?'':'will be at ')+url.replace('https://',''):'Choose a page address in step 1'; $('qrWait').hidden=!!c.published;
+  $('pageUrl').textContent=c.slug?(c.published?'':'Will be at ')+url.replace('https://',''):'Choose a page address in step 1'; $('qrWait').hidden=!!c.published;
   $('openBtn').hidden=!c.published; $('openBtn').href=url; $('copyBtn').hidden=!c.published; $('qrWrap').hidden=!c.published;
   drawStats(d.stats);
   refreshImages().then(()=>{ preview(); if(c.published) drawSlidePreview(); });
@@ -367,7 +367,7 @@ function drawStats(s){
   const days=s.days||[], max=Math.max(1,...days.map(x=>x.people));
   const fmt=(d,o)=>new Date(d+'T00:00:00').toLocaleDateString(undefined,o);
   $('bars').innerHTML=days.map((x,i)=>`<i tabindex="0" data-i="${i}" class="${x.people?'':'zero'}"><span style="height:${(x.people/max*100).toFixed(1)}%"></span></i>`).join('');
-  if(days.length){ $('ax0').textContent=fmt(days[0].d,{day:'numeric',month:'short'}); $('ax1').textContent='today'; }
+  if(days.length){ $('ax0').textContent=fmt(days[0].d,{day:'numeric',month:'short'}); $('ax1').textContent='Today'; }
   $('chart').setAttribute('aria-label',`People reached per day over the last 30 days. Busiest day: ${days.length?nf(max):0} people.`);
   const tip=$('tip'), show=el=>{ const x=days[+el.dataset.i]; if(!x) return; tip.innerHTML=`<b>${fmt(x.d,{weekday:'short',day:'numeric',month:'short'})}</b><br>${nf(x.people)} ${x.people==1?'person':'people'} · ${nf(x.scans)} from the QR<br>${nf(x.draws)} ${x.draws==1?"promise":"promises"} revealed`;
     const r=el.getBoundingClientRect(), c=$('chart').getBoundingClientRect(); let left=r.left-c.left+r.width/2; left=Math.max(80,Math.min(c.width-80,left)); tip.style.left=left+'px'; tip.style.top=(r.top-c.top+150-(el.firstChild.offsetHeight||2)-8)+'px'; tip.classList.add('on'); };
