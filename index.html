@@ -152,6 +152,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
 .t-bible a{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 18px;border-radius:25px;background:#fff;color:#1d1a2e;text-decoration:none;font-weight:500;font-size:15px;align-self:stretch}
 .t-bible a span{flex:1}
 @media (hover:hover){.t-bible:hover{transform:none}}
+.t-church{grid-column:1/-1;position:relative;overflow:hidden;padding:22px 20px 20px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:#1d1a2e;background:linear-gradient(135deg,#ffd6e5 0%,#ffe2c4 45%,#d9d0ff 100%);box-shadow:0 0 0 2px rgba(127,108,240,.35),0 18px 40px -22px rgba(127,108,240,.7)}
+.t-church::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 70%);pointer-events:none}
+.t-church .chk{align-self:flex-start;padding:6px 12px;border-radius:14px;background:#1d1a2e;color:#fff;font:500 11px/1 "PC Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.t-church .poster{font-size:38px;line-height:.92}
+.t-church .chp{font:400 16px/1.45 "PC Serif",Georgia,serif;color:#3b3654}
+.t-church .chb{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:26px;background:#1d1a2e;color:#fff;font-weight:500;font-size:15px;box-shadow:0 12px 24px -12px rgba(29,26,46,.7)}
+.church-line{display:none}
 .foot-note{margin:18px 6px 0;color:var(--mute);font-size:12px;line-height:1.5}
 </style>
 <nav class="dnav" aria-label="Main">
@@ -163,7 +170,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
     <button id="navToday">Today’s promise</button>
   </div>
   <div class="dright">
-    <a class="dsugg" href="/churches/">For churches</a>
+    <a class="dsugg dch" href="/churches/">For churches</a>
     <a class="dsugg" href="mailto:apps@outcastnow.com?subject=Suggestion%20for%20promisecard.co">Suggest an idea</a>
     <button class="dcta" data-go="browse">Draw your promise</button>
   </div>
@@ -224,6 +231,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b5ff
     <div class="pull" id="pull" role="button" tabindex="0" aria-label="Slide to pull a random promise">
       <span class="fill"></span><span class="txt">slide to pull a promise</span><span class="knob"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
     </div>
+    <a class="tile t-church" href="/churches/">
+      <span class="chk">for churches · new</span>
+      <span class="poster">a promise card<br>for <i>your</i> (church)</span>
+      <span class="chp">Your logo, your verses and a QR code for Sunday. Everyone scans and reveals their promise for 2027.</span>
+      <span class="chb">Make your church’s page<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
     <div class="tile t-bible">
       <span class="poster">a little card,<br><span style="padding-left:.55em">a big <i>(book)</i></span></span>
       <p>Each promise here is just a taste. The full story of God’s love is in the Bible itself, so keep it close and let these cards lead you back to it.</p>
@@ -1484,6 +1497,9 @@ body{background:radial-gradient(70% 40% at 0% 0%,rgba(255,170,200,.28),transpare
 /* ---------- desktop: a proper website layout ---------- */
 @media (min-width:1024px){
   body{background-attachment:fixed}
+  #s-home .t-church{display:none}
+  .church-line{display:block}
+  .dsugg.dch{padding:9px 16px;border-radius:20px;background:linear-gradient(135deg,#ffd6e5,#d9d0ff);color:#1d1a2e;font-weight:500;box-shadow:0 0 0 1px rgba(127,108,240,.35)}
   .dnav{display:flex;align-items:center;gap:24px;position:sticky;top:0;z-index:40;height:72px;margin:-28px calc(50% - 50vw) 0;padding:0 max(32px,calc((100vw - 1136px)/2));background:rgba(243,242,246,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(40,30,80,.07)}
   .dlogo{display:flex;align-items:center;gap:10px;font-size:20px;letter-spacing:-.03em;color:#1d1a2e;padding:0}
   .dlogo img{border-radius:9px;box-shadow:0 0 0 1px rgba(40,30,80,.08)}
